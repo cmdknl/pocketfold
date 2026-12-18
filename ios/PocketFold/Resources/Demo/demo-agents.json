@@ -1,1 +1,78 @@
-{"agents":[{"id":"demo-worker","title":"Demo worker","project":"garden-notes","worktree":null,"status":"idle","permission_mode":"manual","last_activity":null,"has_transcript":true,"quest":{"id":"q1","goal":"Demo quest","stage":"brief"},"role":{"name":"STRATEGIST","leads":true}},{"id":"demo-asker","title":"Demo asker","project":"garden-notes","worktree":null,"status":"blocked","permission_mode":"manual","last_activity":null,"has_transcript":false,"quest":{"id":"q1","goal":"Demo quest","stage":"brief"},"role":{"name":"BUILDER","leads":false}}]}
+{
+ "agents": [
+  {
+   "id": "demo-reminders",
+   "title": "Add watering reminders",
+   "project": "garden-notes",
+   "worktree": null,
+   "status": "blocked",
+   "permission_mode": "manual",
+   "last_activity": null,
+   "has_transcript": true,
+   "quest": null,
+   "role": null
+  },
+  {
+   "id": "demo-upload",
+   "title": "Fix photo upload on Android",
+   "project": "garden-notes",
+   "worktree": null,
+   "status": "working",
+   "permission_mode": "accept_edits",
+   "last_activity": null,
+   "has_transcript": true,
+   "quest": null,
+   "role": null
+  },
+  {
+   "id": "demo-layout",
+   "title": "Plant care page layout",
+   "project": "garden-notes",
+   "worktree": null,
+   "status": "idle",
+   "permission_mode": "manual",
+   "last_activity": null,
+   "has_transcript": true,
+   "quest": null,
+   "role": null
+  },
+  {
+   "id": "demo-lead",
+   "title": "Seed swap listings",
+   "project": "garden-notes",
+   "worktree": null,
+   "status": "idle",
+   "permission_mode": "manual",
+   "last_activity": null,
+   "has_transcript": true,
+   "quest": {
+    "id": "q1",
+    "goal": "Seed swap listings",
+    "stage": "underway"
+   },
+   "role": {
+    "name": "STRATEGIST",
+    "leads": true
+   }
+  },
+  {
+   "id": "demo-builder",
+   "title": "Seed swap listings",
+   "project": "garden-notes",
+   "worktree": "seed-swap",
+   "status": "working",
+   "permission_mode": "accept_edits",
+   "last_activity": null,
+   "has_transcript": true,
+   "quest": {
+    "id": "q1",
+    "goal": "Seed swap listings",
+    "stage": "underway"
+   },
+   "role": {
+    "name": "BUILDER",
+    "leads": false
+   }
+  }
+ ]
+}

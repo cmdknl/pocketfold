@@ -1,0 +1,29 @@
+{
+ "next_before": null,
+ "messages": [
+  {
+   "id": "m1",
+   "timestamp": null,
+   "body": {
+    "kind": "user_text",
+    "text": "Let people list seeds they want to swap, with a photo and a place to meet."
+   }
+  },
+  {
+   "id": "m2",
+   "timestamp": null,
+   "body": {
+    "kind": "assistant_text",
+    "text": "Brief: a listing has a seed name, a photo, an amount and a meeting spot. BUILDER makes the listing page and its form, REVIEWER checks the form on small screens. Nothing about payments."
+   }
+  },
+  {
+   "id": "m3",
+   "timestamp": null,
+   "body": {
+    "kind": "assistant_text",
+    "text": "BUILDER has the listing page and is on the form now."
+   }
+  }
+ ]
+}

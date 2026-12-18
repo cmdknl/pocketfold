@@ -1,0 +1,4 @@
+{
+ "id": "m13",
+ "text": "> garden-notes@1.4.0 test\n> vitest run plant-care\n\n ✓ src/pages/PlantCare.test.tsx (9 tests)\n ✓ src/styles/plant-care.test.ts (5 tests)\n\n Test Files  2 passed (2)\n      Tests  14 passed (14)\n   Duration  1.82s"
+}

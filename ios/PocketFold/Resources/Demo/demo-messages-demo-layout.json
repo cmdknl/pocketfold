@@ -1,0 +1,163 @@
+{
+ "next_before": null,
+ "messages": [
+  {
+   "id": "m1",
+   "timestamp": null,
+   "body": {
+    "kind": "user_text",
+    "text": "The plant care page feels cramped on small phones. Can you give the watering schedule more room?"
+   }
+  },
+  {
+   "id": "m2",
+   "timestamp": null,
+   "body": {
+    "kind": "assistant_text",
+    "text": "I'll look at how the page is laid out first."
+   }
+  },
+  {
+   "id": "m3",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Read",
+    "summary": "src/pages/PlantCare.tsx",
+    "call_id": "c1"
+   }
+  },
+  {
+   "id": "m4",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Read",
+    "preview": "142 lines",
+    "call_id": "c1",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m5",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Grep",
+    "summary": "watering-schedule",
+    "call_id": "c2"
+   }
+  },
+  {
+   "id": "m6",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Grep",
+    "preview": "3 matches in 2 files",
+    "call_id": "c2",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m7",
+   "timestamp": null,
+   "body": {
+    "kind": "assistant_text",
+    "text": "The schedule sits in a two-column grid that never collapses. I'll stack it under the photo on narrow screens and give each day its own row."
+   }
+  },
+  {
+   "id": "m8",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Edit",
+    "summary": "src/pages/PlantCare.tsx",
+    "call_id": "c3"
+   }
+  },
+  {
+   "id": "m9",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Edit",
+    "preview": "Updated 18 lines",
+    "call_id": "c3",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m10",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Edit",
+    "summary": "src/styles/plant-care.css",
+    "call_id": "c4"
+   }
+  },
+  {
+   "id": "m11",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Edit",
+    "preview": "Updated 9 lines",
+    "call_id": "c4",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m12",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Bash",
+    "summary": "npm test -- plant-care",
+    "call_id": "c5"
+   }
+  },
+  {
+   "id": "m13",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Bash",
+    "preview": "Tests: 14 passed, 14 total",
+    "call_id": "c5",
+    "truncated": true,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m14",
+   "timestamp": null,
+   "body": {
+    "kind": "assistant_text",
+    "text": "Done. Under 400 points wide the schedule now stacks below the photo, one day per row with the time and the amount of water. All 14 plant care tests pass."
+   }
+  },
+  {
+   "id": "m15",
+   "timestamp": null,
+   "body": {
+    "kind": "user_text",
+    "text": "Nice. Does it still look right in landscape?"
+   }
+  },
+  {
+   "id": "m16",
+   "timestamp": null,
+   "body": {
+    "kind": "assistant_text",
+    "text": "Yes: in landscape there's room for both columns again, so it switches back to the grid. Want me to add a test for that breakpoint?"
+   }
+  }
+ ]
+}

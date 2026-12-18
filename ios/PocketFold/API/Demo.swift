@@ -1,9 +1,9 @@
 import Foundation
 
 // The built-in demo (docs/design.md section 19): a made-up computer answered inside the app, for
-// App Review and for anyone without a computer at hand. Its data is the backend's own `--demo`
-// answers, captured once and bundled (Resources/Demo). Nothing leaves the phone: every request of
-// the demo's client is answered here, and its live stream is never opened. Nothing is stored:
+// App Review and for anyone without a computer at hand. Its data is written for the demo, in the
+// backend's API shapes (Resources/Demo and `DemoHistory`). Nothing leaves the phone: every request
+// of the demo's client is answered here, and its live stream is never opened. Nothing is stored:
 // the state lives in memory and starts fresh with every demo.
 
 extension ServerConfig {
@@ -22,35 +22,47 @@ enum DemoEvent: Equatable, Sendable {
     case questsChanged
 }
 
-/// The backend's `--demo` (crates/server/src/demo.rs), in memory: a worker with a chat, an asker
-/// waiting on a Bash prompt, and a quest in its brief stage. Answers the same routes with the same
-/// codes. One per app, reset whenever a demo starts.
+/// The demo computer's backend, in memory: three sessions in `garden-notes` (one waiting on a
+/// Bash prompt, one working, one ready with a full chat) and a quest underway with two members.
+/// Answers the backend's routes with its codes and statuses. The sessions, chats and prompt are
+/// bundled JSON (Resources/Demo); the history and "minutes ago" are made relative to now when a
+/// demo starts, so the overviews show today. One per app, reset whenever a demo starts.
 final class DemoBackend: @unchecked Sendable {
     static let shared = DemoBackend()
 
-    static let worker = "demo-worker"
-    static let asker = "demo-asker"
+    static let waiting = "demo-reminders"
+    static let ready = "demo-layout"
+    static let ids = ["demo-reminders", "demo-upload", "demo-layout", "demo-lead", "demo-builder"]
     static let quest = "q1"
     static let project = "garden-notes"
+    static let fingerprint = "demo-push"
     /// What the demo answers to a message, since no Claude runs behind it.
     static let reply = "In the demo Claude doesn't answer. On your own computer it would carry on here."
     /// Upload refused with this code; the app shows "Photos aren't sent in the demo."
     static let noPhotosCode = "demo_no_photos"
+    /// Minutes since each session last did something.
+    private static let ago: [String: Int] = [
+        "demo-reminders": 1, "demo-upload": 0, "demo-layout": 12, "demo-lead": 6, "demo-builder": 0,
+    ]
 
     private let lock = NSLock()
-    private var askerBlocked = true
-    private var questUnderway = false
-    private var workerMessages: [[String: Any]] = []
+    private var started = Date()
+    private var answered = false
+    private var questUnderway = true
+    private var messages: [String: [[String: Any]]] = [:]
     private var listeners: [UUID: AsyncStream<DemoEvent>.Continuation] = [:]
 
     private init() { reset() }
 
-    /// A fresh demo: the backend's starting state. Ends any open event streams.
+    /// A fresh demo, made relative to now. Ends any open event streams.
     func reset() {
         lock.withLock {
-            askerBlocked = true
-            questUnderway = false
-            workerMessages = (Self.fixture("worker-messages")["messages"] as? [[String: Any]]) ?? []
+            started = Date()
+            answered = false
+            questUnderway = true
+            messages = Dictionary(uniqueKeysWithValues: Self.ids.map { id in
+                (id, (Self.fixture("messages-\(id)")["messages"] as? [[String: Any]]) ?? [])
+            })
             for listener in listeners.values { listener.finish() }
             listeners = [:]
         }
@@ -88,7 +100,7 @@ final class DemoBackend: @unchecked Sendable {
         case ("GET", 1, "info", _, _): return ok(Self.fixture("info"))
         case ("GET", 1, "agents", _, _): return ok(["agents": agents()])
         case ("GET", 1, "projects", _, _): return ok(Self.fixture("projects"))
-        case ("GET", 1, "stats", _, _): return ok(Self.fixture("stats"))
+        case ("GET", 1, "stats", _, _): return ok(DemoHistory.stats(now: Date(), started: lock.withLock { started }))
         case ("GET", 1, "quests", _, _): return ok(["quests": [quest()]])
         case ("GET", 3, "agents", "messages", _): return messages(p[1])
         case ("GET", 5, "agents", "messages", "full"): return full(p[1], p[3])
@@ -102,7 +114,7 @@ final class DemoBackend: @unchecked Sendable {
             return error(400, Self.noPhotosCode, "photos aren't sent in the demo")
         case ("POST", 1, "quests", _, _):
             return (json["project"] as? String) == Self.project
-                ? ok(["quest": quest(), "leader": agents()[0]], status: 201)
+                ? ok(["quest": quest(), "leader": agents()[3]], status: 201)
                 : error(404, "project_not_found")
         case ("POST", 3, "quests", "brief-ok", _) where p[1] == Self.quest: return briefOK()
         case ("DELETE", 2, "quests", _, _) where p[1] == Self.quest: return Answer(status: 204, body: Data())
@@ -110,14 +122,16 @@ final class DemoBackend: @unchecked Sendable {
         }
     }
 
-    private func known(_ id: String) -> Bool { id == Self.worker || id == Self.asker }
+    private func known(_ id: String) -> Bool { Self.ids.contains(id) }
 
     private func agents() -> [[String: Any]] {
-        let (blocked, underway) = lock.withLock { (askerBlocked, questUnderway) }
+        let (answered, underway, now) = lock.withLock { (self.answered, questUnderway, Date()) }
         let list = (Self.fixture("agents")["agents"] as? [[String: Any]]) ?? []
         return list.map { agent in
             var agent = agent
-            if agent["id"] as? String == Self.asker { agent["status"] = blocked ? "blocked" : "working" }
+            let id = agent["id"] as? String ?? ""
+            if id == Self.waiting && answered { agent["status"] = "working" }
+            agent["last_activity"] = DemoHistory.stamp(now.addingTimeInterval(-Double(Self.ago[id] ?? 0) * 60))
             if var quest = agent["quest"] as? [String: Any] {
                 quest["stage"] = underway ? "underway" : "brief"
                 agent["quest"] = quest
@@ -127,67 +141,76 @@ final class DemoBackend: @unchecked Sendable {
     }
 
     private func quest() -> [String: Any] {
-        let underway = lock.withLock { questUnderway }
-        return underway ? Self.fixture("quest-underway") : ((Self.fixture("quests")["quests"] as? [[String: Any]])?.first ?? [:])
+        let (underway, started) = lock.withLock { (questUnderway, self.started) }
+        var quest = (Self.fixture("quests")["quests"] as? [[String: Any]])?.first ?? [:]
+        quest["stage"] = underway ? "underway" : "brief"
+        quest["created_at"] = DemoHistory.stamp(started.addingTimeInterval(-95 * 60))
+        quest["brief_agreed_at"] = underway ? DemoHistory.stamp(started.addingTimeInterval(-80 * 60)) : NSNull()
+        return quest
     }
 
     private func messages(_ id: String) -> Answer {
         guard known(id) else { return error(404, "agent_not_found") }
-        guard id == Self.worker else { return error(404, "no_transcript", "no transcript for this agent") }
-        let all = lock.withLock { workerMessages }
+        let all = lock.withLock { messages[id] ?? [] }
         return ok(["messages": all, "next_before": NSNull()])
     }
 
     private func full(_ id: String, _ message: String) -> Answer {
         guard known(id) else { return error(404, "agent_not_found") }
-        guard id == Self.worker, message == "m3" else { return error(404, "message_not_found") }
-        return ok(Self.fixture("worker-m3-full"))
+        let output = Self.fixture("full-\(id)-\(message)")
+        return output.isEmpty ? error(404, "message_not_found") : ok(output)
     }
 
     private func pending(_ id: String) -> Answer {
         guard known(id) else { return error(404, "agent_not_found") }
-        guard id == Self.asker, lock.withLock({ askerBlocked }) else {
+        guard id == Self.waiting, !lock.withLock({ answered }) else {
             return error(409, "not_pending", "agent is not waiting for a response")
         }
-        return ok(Self.fixture("asker-pending"))
+        return ok(Self.fixture("pending-\(id)"))
     }
 
     private func prompt(_ id: String, _ json: [String: Any]) -> Answer {
         guard known(id) else { return error(404, "agent_not_found") }
-        if id == Self.asker {
-            guard json["direct"] as? Bool == true else { return error(409, "member_needs_direct") }
-            if lock.withLock({ askerBlocked }) { return error(409, "agent_blocked") }
-            return Answer(status: 204, body: Data())
-        }
+        if id == "demo-builder", json["direct"] as? Bool != true { return error(409, "member_needs_direct") }
+        if id == Self.waiting, !lock.withLock({ answered }) { return error(409, "agent_blocked") }
         let text = json["text"] as? String ?? ""
         lock.withLock {
-            let n = workerMessages.count
-            workerMessages.append(["id": "m\(n + 1)", "timestamp": NSNull(),
-                                   "body": ["kind": "user_text", "text": text]])
-            workerMessages.append(["id": "m\(n + 2)", "timestamp": NSNull(),
-                                   "body": ["kind": "assistant_text", "text": Self.reply]])
+            var list = messages[id] ?? []
+            list.append(Self.message(list.count + 1, ["kind": "user_text", "text": text]))
+            list.append(Self.message(list.count + 1, ["kind": "assistant_text", "text": Self.reply]))
+            messages[id] = list
         }
-        send(.messagesAppended(id: Self.worker))
+        send(.messagesAppended(id: id))
         return Answer(status: 204, body: Data())
     }
 
+    /// The push goes through: the session works on, and its chat shows the push.
     private func respond(_ id: String, _ json: [String: Any]) -> Answer {
         guard known(id) else { return error(404, "agent_not_found") }
-        guard id == Self.asker, lock.withLock({ askerBlocked }) else {
+        guard id == Self.waiting, !lock.withLock({ answered }) else {
             return error(409, "not_pending", "agent is not waiting for a response")
         }
-        guard json["fingerprint"] as? String == "demo-prompt" else { return error(409, "prompt_changed") }
-        lock.withLock { askerBlocked = false }
-        send(.statusChanged(id: Self.asker, status: .working))
+        guard json["fingerprint"] as? String == Self.fingerprint else { return error(409, "prompt_changed") }
+        lock.withLock {
+            answered = true
+            var list = messages[id] ?? []
+            list.append(Self.message(list.count + 1, ["kind": "tool_result", "tool": "Bash", "call_id": "c3",
+                "preview": "To origin: watering-reminders -> watering-reminders", "truncated": false, "is_error": false]))
+            list.append(Self.message(list.count + 1, ["kind": "assistant_text",
+                "text": "Pushed. The branch is ready for a pull request."]))
+            messages[id] = list
+        }
+        send(.statusChanged(id: id, status: .working), .messagesAppended(id: id))
         return Answer(status: 204, body: Data())
     }
 
-    /// Nothing starts in the demo: like the backend, it answers with the worker.
+    /// Nothing starts in the demo: like the backend's, it answers with a session that is there.
     private func start(_ json: [String: Any]) -> Answer {
         guard json["project"] as? String == Self.project else { return error(404, "project_not_found") }
         let text = json["prompt"] as? String
-        if let text { _ = prompt(Self.worker, ["text": text]) }
-        return ok(["agent": agents()[0], "prompt_sent": text != nil], status: 201)
+        if let text { _ = prompt(Self.ready, ["text": text]) }
+        let agent = agents().first { $0["id"] as? String == Self.ready } ?? [:]
+        return ok(["agent": agent, "prompt_sent": text != nil], status: 201)
     }
 
     private func briefOK() -> Answer {
@@ -202,6 +225,10 @@ final class DemoBackend: @unchecked Sendable {
 
     // MARK: - Plumbing
 
+    private static func message(_ n: Int, _ body: [String: Any]) -> [String: Any] {
+        ["id": "m\(n)", "timestamp": NSNull(), "body": body]
+    }
+
     private func ok(_ object: Any, status: Int = 200) -> Answer {
         Answer(status: status, body: (try? JSONSerialization.data(withJSONObject: object)) ?? Data())
     }
@@ -210,7 +237,7 @@ final class DemoBackend: @unchecked Sendable {
         ok(["code": code, "message": message ?? code.replacingOccurrences(of: "_", with: " ")], status: status)
     }
 
-    /// A captured answer from Resources/Demo, `demo-<name>.json`.
+    /// A bundled answer from Resources/Demo, `demo-<name>.json`; empty when there is none.
     static func fixture(_ name: String) -> [String: Any] {
         guard let url = Bundle.main.url(forResource: "demo-\(name)", withExtension: "json"),
               let data = try? Data(contentsOf: url),

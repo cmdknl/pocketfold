@@ -35,22 +35,24 @@ struct DemoTests {
         #expect(client.session.configuration.protocolClasses?.first == DemoURLProtocol.self)
         #expect(ServerConfig.demo.host.hasSuffix(".invalid"))  // would never resolve anyway
         DemoBackend.shared.reset()
-        let worker = HostID.make(ServerConfig.demo.host, DemoBackend.worker)
-        let asker = HostID.make(ServerConfig.demo.host, DemoBackend.asker)
+        let ready = scoped(DemoBackend.ready)
+        let waiting = scoped(DemoBackend.waiting)
         // Every route the app calls is answered: reads, writes, and a path that doesn't exist.
-        #expect(try await client.agents().count == 2)
+        #expect(try await client.agents().count == 5)
         #expect(try await client.info().version == "0.3.0")
         #expect(try await client.projects().map(\.key) == [DemoBackend.project])
         #expect(try await client.quests().count == 1)
         _ = try await client.stats()
-        #expect(try await client.messages(worker).messages.count == 4)
-        #expect(try await client.fullOutput(worker, message: "m3").text.contains("12 passed"))
-        #expect(try await client.pending(asker).tool == "Bash")
-        try await client.prompt(worker, text: "Hello")
-        try await client.respond(asker, RespondRequest(fingerprint: "demo-prompt", answer: .option(1)))
+        #expect(try await client.messages(ready).messages.count == 16)
+        #expect(try await client.fullOutput(ready, message: "m13").text.contains("14 passed"))
+        #expect(try await client.pending(waiting).subject == "git push origin watering-reminders")
+        try await client.prompt(ready, text: "Hello")
+        try await client.respond(waiting, RespondRequest(fingerprint: DemoBackend.fingerprint, answer: .option(1)))
         _ = try await client.startAgent(project: DemoBackend.project, prompt: nil)
-        try await client.close(worker)
-        try await client.briefOK(HostID.make(ServerConfig.demo.host, DemoBackend.quest))
+        try await client.close(ready)
+        await #expect(throws: PocketError.server(status: 409, code: "wrong_stage")) {
+            try await client.briefOK(scoped(DemoBackend.quest))  // the quest is already underway
+        }
         await #expect(throws: PocketError.server(status: 400, code: DemoBackend.noPhotosCode)) {
             _ = try await client.uploadImage(Data([1, 2, 3]), contentType: "image/png")
         }
@@ -95,38 +97,67 @@ struct DemoTests {
         let app = AppModel(hosts: [], defaults: fresh())
         app.startDemo()
         let host = try #require(app.hosts.first)
-        let asker = HostID.make(ServerConfig.demo.host, DemoBackend.asker)
-        let worker = HostID.make(ServerConfig.demo.host, DemoBackend.worker)
-        for _ in 0..<100 where host.pendings[asker] == nil { try await Task.sleep(for: .milliseconds(20)) }
-        #expect(host.pendings[asker]?.subject == "cargo build")
-        try await host.client.respond(asker, RespondRequest(fingerprint: "demo-prompt", answer: .option(1)))
-        for _ in 0..<100 where host.agent(asker)?.status != .working { try await Task.sleep(for: .milliseconds(20)) }
-        #expect(host.agent(asker)?.status == .working)  // the demo's event, as the stream would send it
-        let before = host.messageRevision[worker] ?? 0
-        try await host.client.prompt(worker, text: "Thanks")
-        for _ in 0..<100 where (host.messageRevision[worker] ?? 0) == before {
+        let waiting = scoped(DemoBackend.waiting)
+        let ready = scoped(DemoBackend.ready)
+        for _ in 0..<100 where host.pendings[waiting] == nil { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(host.pendings[waiting]?.tool == "Bash")
+        try await host.client.respond(waiting, RespondRequest(fingerprint: DemoBackend.fingerprint, answer: .option(1)))
+        for _ in 0..<100 where host.agent(waiting)?.status != .working { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(host.agent(waiting)?.status == .working)  // the demo's event, as the stream would send it
+        #expect(try await host.client.messages(waiting).messages.last?.body
+                == .assistantText("Pushed. The branch is ready for a pull request."))
+        let before = host.messageRevision[ready] ?? 0
+        try await host.client.prompt(ready, text: "Thanks")
+        for _ in 0..<100 where (host.messageRevision[ready] ?? 0) == before {
             try await Task.sleep(for: .milliseconds(20))
         }
-        let texts = try await host.client.messages(worker).messages.suffix(2).map(\.body)
+        let texts = try await host.client.messages(ready).messages.suffix(2).map(\.body)
         #expect(texts == [.userText("Thanks"), .assistantText(DemoBackend.reply)])
+        // A quest member takes a message only "directly", as on a real computer.
+        await #expect(throws: PocketError.server(status: 409, code: "member_needs_direct")) {
+            try await host.client.prompt(scoped("demo-builder"), text: "Hi")
+        }
         // A new demo starts from the beginning: nothing carried over.
         app.endDemo()
         app.startDemo()
         let again = try #require(app.hosts.first)
-        #expect(try await again.client.messages(worker).messages.count == 4)
-        #expect(try await again.client.pending(asker).fingerprint == "demo-prompt")
+        #expect(try await again.client.messages(ready).messages.count == 16)
+        #expect(try await again.client.pending(waiting).fingerprint == DemoBackend.fingerprint)
         app.endDemo()
     }
 
+    /// The written data decodes with the app's own types, and the history is today's, in UTC.
+    @Test func theDataFitsTheAPI() async throws {
+        DemoBackend.shared.reset()
+        let client = APIClient(config: .demo)
+        let agents = try await client.agents()
+        #expect(agents.filter { $0.quest == nil }.map(\.status) == [.blocked, .working, .idle])
+        #expect(agents.allSatisfy { $0.project == DemoBackend.project && $0.lastActivity != nil })
+        for agent in agents { _ = try await client.messages(agent.id) }
+        let quest = try #require(try await client.quests().first)
+        #expect(quest.goal == "Seed swap listings" && quest.stage == .underway)
+        let stats = try await client.stats()
+        #expect(stats.timeZone == "UTC" && stats.week.days.count == 7 && stats.week.hourly.allSatisfy { $0.count == 24 })
+        #expect(stats.today == stats.week.days.last && stats.sessions.count == 6)
+        #expect(Date().timeIntervalSince(stats.generatedAt) < 60)
+        #expect(stats.projects[0].today.workedMinutes > 0)
+        DemoBackend.shared.reset()
+    }
+
     @Test func theBundledDataIsInvented() throws {
-        let names = ["info", "agents", "projects", "quests", "stats", "worker-messages", "worker-m3-full",
-                     "asker-pending", "started-quest", "quest-underway"]
-        for name in names {
-            let url = try #require(Bundle.main.url(forResource: "demo-\(name)", withExtension: "json"))
+        let urls = Bundle.main.urls(forResourcesWithExtension: "json", subdirectory: nil)?
+            .filter { $0.lastPathComponent.hasPrefix("demo-") } ?? []
+        #expect(urls.count == 11)
+        for url in urls {
             let text = try String(contentsOf: url, encoding: .utf8)
-            for real in ["/Users/", "/home/", ".ts.net", "@", "tail"] {
-                #expect(!text.contains(real), "\(name) holds \(real)")
+            for real in ["/Users/", "/home/", ".ts.net", "tail1", "Europe/"] {
+                #expect(!text.contains(real), "\(url.lastPathComponent) holds \(real)")
             }
+            // A login looks like an email address (an npm `name@version` doesn't).
+            #expect(text.firstMatch(of: /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/) == nil,
+                    "\(url.lastPathComponent) holds an address")
         }
     }
+
+    private func scoped(_ id: String) -> String { HostID.make(ServerConfig.demo.host, id) }
 }

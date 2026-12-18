@@ -1,0 +1,75 @@
+{
+ "next_before": null,
+ "messages": [
+  {
+   "id": "m1",
+   "timestamp": null,
+   "body": {
+    "kind": "user_text",
+    "text": "Add a daily watering reminder per plant, and push the branch when the tests pass."
+   }
+  },
+  {
+   "id": "m2",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Write",
+    "summary": "src/reminders/schedule.ts",
+    "call_id": "c1"
+   }
+  },
+  {
+   "id": "m3",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Write",
+    "preview": "Created 64 lines",
+    "call_id": "c1",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m4",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Bash",
+    "summary": "npm test -- reminders",
+    "call_id": "c2"
+   }
+  },
+  {
+   "id": "m5",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Bash",
+    "preview": "Tests: 8 passed, 8 total",
+    "call_id": "c2",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m6",
+   "timestamp": null,
+   "body": {
+    "kind": "assistant_text",
+    "text": "Reminders work and the tests pass. Pushing the branch now."
+   }
+  },
+  {
+   "id": "m7",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Bash",
+    "summary": "git push origin watering-reminders",
+    "call_id": "c3"
+   }
+  }
+ ]
+}

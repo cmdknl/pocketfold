@@ -1,0 +1,21 @@
+{
+ "fingerprint": "demo-push",
+ "screen": "Bash command\n│ git push origin watering-reminders\n│ Push the watering reminders branch\nDo you want to proceed?",
+ "options": [
+  {
+   "number": 1,
+   "label": "Yes"
+  },
+  {
+   "number": 2,
+   "label": "Yes, and don't ask again for git push commands"
+  },
+  {
+   "number": 3,
+   "label": "No, and tell Claude what to do differently (esc)"
+  }
+ ],
+ "kind": "permission",
+ "tool": "Bash",
+ "subject": "git push origin watering-reminders"
+}
