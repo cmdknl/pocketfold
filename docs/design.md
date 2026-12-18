@@ -556,13 +556,13 @@ the app walks them through the rest, phone first.
 - The app still can't run anything on the computer, and talks only to hosts the user added. It
   doesn't look at whether a VPN is on (decided: it can't tell that it's Tailscale, and the real
   error after trying the computer says more).
-- A guide screen longer than the phone shows "▼ scroll for more" (12 pt, muted, on a small `bg`
-  plate with a thin `rule` border) at the bottom right of the scrolling part, just above the
-  bottom row, like Pocket for Mac's folder list. It shows only while there is more below and goes
-  at the end; it fades in and out (no fade with Reduce Motion). It isn't tappable and VoiceOver
-  skips it, since VoiceOver reads the whole screen. It is on every guide screen, so it shows where
-  it is needed: the LINUX tab on every phone, the MAC tab on a small one (iPhone SE), Welcome with
-  a row open on a short screen.
+- A guide screen longer than the phone shows "▼ scroll for more" (12 pt, muted), right-aligned in
+  its own strip between the scrolling part and the bottom row, like Pocket for Mac's folder list.
+  The strip is there only on a screen longer than the phone, so it never covers anything (on top
+  of the screen it once half-covered the demo line on a small phone). The hint shows only while
+  there is more below and goes at the end; it fades in and out (no fade with Reduce Motion). It
+  isn't tappable and VoiceOver skips it, since VoiceOver reads the whole screen. It shows where it
+  is needed: the LINUX tab on every phone, the MAC tab and Welcome on a small one (iPhone SE).
 - Debug builds keep "Use local demo" above START on Welcome; `-host` and `-setupHost` work as now.
 - Red is not used anywhere in the guide.
 
@@ -762,23 +762,37 @@ Connect; the Small Business Program; three products set up for review.
 So App Review, and anyone curious, can try Pocket Fold without a computer, a backend or
 Tailscale. "Use local demo" stays Debug-only; this demo is in every build.
 
-**What it shows.** The backend's own `--demo` data (`crates/server/src/demo.rs`), captured once
-from a locally built `pocketfold run --demo` and bundled as JSON (`ios/PocketFold/Resources/Demo`).
-One change from the capture: the stats' time zone is `UTC`. The made-up computer is DEMO, with the
-project `garden-notes` and a quest, "Demo quest", in its brief stage. Its two sessions show as the
-quest's members: STRATEGIST (the leader, with a chat: "Run the tests", `cargo test`, "test result:
-ok. 12 passed", "All tests pass.") and BUILDER, waiting on a Bash prompt for `cargo build`. Party,
-Tower and Timeline show the demo's stats.
+**What it shows.** Data written for the demo in the backend's API shapes (the tests decode it with
+the app's own types), not captured: the backend's `--demo` is too thin to show what Pocket is for.
+Invented, in UTC, and obviously a demo. The made-up computer is DEMO, with one project,
+`garden-notes` (an app for gardeners):
 
-**What you can do in it,** all in memory, like the backend's demo:
+- "Add watering reminders": waiting on a Bash prompt, `git push origin watering-reminders` (options
+  "1. Yes", "2. Yes, and don't ask again for git push commands", "3. No, and tell Claude what to do
+  differently (esc)").
+- "Fix photo upload on Android": working, accept edits.
+- "Plant care page layout": ready, with a chat that fills a screen: two questions, Claude's
+  answers, and Read, Grep, two Edits and a Bash run (`npm test -- plant-care`, "Tests: 14 passed,
+  14 total", with its full output).
+- A quest underway, "Seed swap listings": STRATEGIST (ready), BUILDER (working, in the worktree
+  `seed-swap`), REVIEWER not started; leader's line "builder on the listing form".
+- A week of history, made relative to now when the demo starts (`API/DemoHistory.swift`): today's
+  working and waiting times per session, the counts that follow from them, a week of busy hours,
+  records and the phone's counts, so Party, Tower and Timeline show today.
 
-- Answer the prompt: it goes away and BUILDER is working.
+The sessions, chats, prompt and quest are bundled JSON (`ios/PocketFold/Resources/Demo`); the
+history and the "minutes ago" are made in code, so they never look old.
+
+**What you can do in it,** all in memory:
+
+- Answer the prompt: it goes away, the session works on, and its chat shows the push and
+  "Pushed. The branch is ready for a pull request."
 - Send a message: it shows, and Claude replies "In the demo Claude doesn't answer. On your own
-  computer it would carry on here."
-- Start a session in `garden-notes` (as in the backend's demo, it opens the existing worker), or
-  tap BRIEF OK: the quest is underway.
+  computer it would carry on here." A quest member takes one only "directly", as on a computer.
+- Start a session in `garden-notes` (it opens "Plant care page layout", as the backend's demo
+  answers with a session that is there).
 - Pick a photo: under it, "Photos aren't sent in the demo."
-- Open a tool result's full output: "running 12 tests … test result: ok. 12 passed".
+- Open the Bash result's full output.
 
 **Where it's entered.** Welcome only, so only with no computer added: a quiet underlined line
 under "About ten minutes, with your computer in front of you.":
@@ -809,11 +823,12 @@ under "About ten minutes, with your computer in front of you.":
 - Sit next to real computers: not offered once one is added, and adding one ends it
   (`neverSitsNextToARealComputer`).
 - Look connected: `DEMO`, never `LINK`; no filled link square (`neverLooksConnected`).
-- Hold anything real: the bundled files are checked for paths, host names and logins
-  (`theBundledDataIsInvented`).
+- Hold anything real: the bundled files are checked for paths, host names, time zones and
+  addresses (`theBundledDataIsInvented`); the data decodes with the app's types and the history is
+  today's, in UTC (`theDataFitsTheAPI`).
 
-**Built.** `API/Demo.swift`: `DemoBackend` (the backend's demo in memory, its routes, codes and
-events) and `DemoURLProtocol`. `HostModel` runs a demo computer without a stream, from the demo
+**Built.** `API/Demo.swift`: `DemoBackend` (the demo computer in memory, with the backend's routes,
+codes and events) and `DemoURLProtocol`; `API/DemoHistory.swift`: the stats. `HostModel` runs a demo computer without a stream, from the demo
 backend's events, with the link state `.demo`. `AppModel.startDemo()` and `endDemo()`.
 `Views/DemoViews.swift`: the Home box and the badge. Release and Debug are both walked through by
 the UI tests (`PocketFoldUITests`, scheme `PocketFoldUI`, which tests Release by default).
