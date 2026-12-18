@@ -195,12 +195,11 @@ private struct AgentRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(agent.title).font(.dot(16)).lineLimit(1)
                     HStack(spacing: 6) {
-                        Text(subtitle)
+                        subtitleLine
                             .font(.mono(12, relativeTo: .caption))
                             .foregroundStyle(waiting ? p.accMuted : p.muted)
-                            .lineLimit(1)
-                            // A long worktree name gives way before the state does.
-                            .truncationMode(.middle)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(subtitle)
                         if let tag = modeTag {
                             Text(tag.uppercased())
                                 .font(.dot(10, relativeTo: .caption2))
@@ -211,10 +210,13 @@ private struct AgentRow: View {
                         }
                     }
                 }
+                // The text takes the room before the gap does, so nothing is cut while there's space.
+                .layoutPriority(1)
                 Spacer(minLength: 8)
                 Text(Age.short(since: agent.lastActivity, now: now))
                     .font(.dot(13, relativeTo: .caption))
                     .foregroundStyle(waiting ? p.accMuted : p.muted)
+                    .fixedSize()
             }
             .foregroundStyle(waiting ? p.onAcc : p.fg)
             .padding(.horizontal, 10)
@@ -243,15 +245,31 @@ private struct AgentRow: View {
         return mode.label
     }
 
+    /// Project, computer and state. A long project or worktree name gives way first, cut in the
+    /// middle; the computer's name stays whole, since it is what tells two sessions apart.
+    @ViewBuilder private var subtitleLine: some View {
+        if let computer {
+            HStack(spacing: 0) {
+                Text(agent.place).lineLimit(1).truncationMode(.middle)
+                Text(" · \(computer)").lineLimit(1).layoutPriority(2)
+                Text(" · \(state)").lineLimit(1).layoutPriority(1)
+            }
+        } else {
+            Text(subtitle).lineLimit(1).truncationMode(.middle)
+        }
+    }
+
     private var subtitle: String {
         let place = computer.map { "\(agent.place) · \($0)" } ?? agent.place
+        return "\(place) · \(state)"
+    }
+
+    private var state: String {
         switch agent.status {
-        case .blocked:
-            let asked = pending.flatMap(PendingSummary.headline) ?? "needs you"
-            return "\(place) · \(asked)"
-        case .working: return "\(place) · working"
-        case .idle, .done: return agent.hasTranscript ? "\(place) · ready" : "\(place) · no history"
-        case .unknown: return "\(place) · unknown"
+        case .blocked: pending.flatMap(PendingSummary.headline) ?? "needs you"
+        case .working: "working"
+        case .idle, .done: agent.hasTranscript ? "ready" : "no history"
+        case .unknown: "unknown"
         }
     }
 }
