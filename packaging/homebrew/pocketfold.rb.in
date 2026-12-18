@@ -1,0 +1,46 @@
+# Homebrew formula for pocketfold, filled in by packaging/render.sh for one release.
+#   brew install pocketfold   (from the tap the formula is copied to)
+
+class Pocketfold < Formula
+  desc "Backend for Pocket Fold: follow and steer Claude Code sessions in herdr from a phone"
+  homepage "https://github.com/cmdknl/pocketfold"
+  license "MIT"
+  version "@VERSION@"
+
+  on_macos do
+    on_arm do
+      url "@URL_macos-arm64@"
+      sha256 "@SHA_macos-arm64@"
+    end
+    on_intel do
+      url "@URL_macos-x86_64@"
+      sha256 "@SHA_macos-x86_64@"
+    end
+  end
+
+  on_linux do
+    on_arm do
+      url "@URL_linux-arm64@"
+      sha256 "@SHA_linux-arm64@"
+    end
+    on_intel do
+      url "@URL_linux-x86_64@"
+      sha256 "@SHA_linux-x86_64@"
+    end
+  end
+
+  def install
+    bin.install "pocketfold"
+  end
+
+  def caveats
+    <<~EOS
+      Set it up (config, tailscale serve, and optionally a login service):
+        pocketfold setup
+    EOS
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/pocketfold version")
+  end
+end

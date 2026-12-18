@@ -1,0 +1,231 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pocket · iPad tower</title><link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#141517;--panel:#1F2023;--border:#6E7076;--fg:#E4E2D8;--muted:#A5A49C;--rule:#33353A;--sel:#2B2D31;--acc:#F2584A;--onacc:#160806;--accm:#4A1712}
+body{margin:0;background:#0b0b0c;color:var(--fg);font-family:'DotGothic16',monospace}
+.wrap{padding:40px}
+h1{font-weight:400;font-size:30px;margin:0 0 6px}
+.sub,.dir p,.note{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:13px;max-width:1150px;line-height:1.6}
+.dir{margin-top:56px} .dir h2{font-weight:400;font-size:22px;margin:0 0 4px} .dir p{margin:0 0 18px;font-size:12.5px}
+.cap{font-size:13px;color:var(--muted);margin-bottom:8px}
+.mono{font-family:'JetBrains Mono',monospace}
+/* iPad Pro 11" landscape, in points */
+.pad{width:1210px;height:834px;background:var(--bg);border-radius:26px;overflow:hidden;position:relative;box-sizing:border-box;box-shadow:0 0 0 10px #000,0 0 0 11px #2a2a2c}
+.sb{display:flex;justify-content:space-between;padding:12px 28px 4px;font-family:-apple-system,system-ui;font-weight:600;font-size:14px}
+.hd{display:flex;align-items:center;gap:12px;padding:6px 20px 12px;border-bottom:2px solid var(--rule)}
+.logo{font-size:24px;letter-spacing:.08em} .kana{font-size:12px;color:var(--muted)}
+.lk{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px} .lk i{width:8px;height:8px;background:var(--fg)}
+.mn{font-size:22px}
+/* the view slider */
+.sw{margin:0 auto;display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.1em}
+.sw .off{color:var(--muted)}
+.trk{width:58px;height:22px;border:3px double var(--border);border-radius:3px;position:relative;background:var(--panel)}
+.knob{position:absolute;top:2px;width:24px;height:12px;background:var(--fg);border-radius:1px}
+.knob:after{content:"";position:absolute;inset:3px 7px;border-left:2px solid var(--bg);border-right:2px solid var(--bg)}
+.box{border:4px double var(--border);border-radius:6px;background:var(--panel);position:relative}
+.tag{position:absolute;top:-11px;left:10px;background:var(--bg);padding:0 6px;font-size:12px;color:var(--muted);letter-spacing:.06em}
+.bdg{position:relative;flex:none;border:2px solid;border-radius:4px;display:flex;align-items:center;justify-content:center;letter-spacing:.04em}
+.cnt{display:flex;flex-direction:column} .cnt b{font-weight:400;font-size:40px;line-height:1} .cnt span{font-size:11px;color:var(--muted);letter-spacing:.1em}
+.abtn{position:absolute;right:22px;bottom:22px;display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.08em;color:var(--acc)}
+.abtn b{width:66px;height:66px;border-radius:50%;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;font-weight:400;font-size:28px}
+.bl{animation:bl 1s steps(1) infinite} @keyframes bl{50%{opacity:0}}
+/* 1 tower */
+.t1{display:grid;grid-template-columns:1fr 330px;gap:18px;padding:22px 20px 20px;height:690px;box-sizing:border-box}
+.lcd{display:flex;align-items:flex-end;gap:30px;padding:16px 18px;margin-bottom:22px}
+.lcd .msg{margin-left:auto;text-align:right;font-size:13px;color:var(--muted);line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tile{padding:12px 12px 10px;height:246px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
+.tile.wait{border-color:var(--acc)}
+.th{display:flex;gap:10px;align-items:center} .tn{font-size:15px} .ts{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.pen{flex:1;border:2px dashed var(--rule);border-radius:4px;display:flex;align-items:flex-end;gap:10px;padding:6px 10px;position:relative}
+.pen .who{position:absolute;top:4px;right:8px;font-size:11px;color:var(--muted)}
+.bar{display:flex;gap:2px;align-items:flex-end;height:18px} .bar i{flex:1;background:var(--rule)}
+.foot{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.feed{padding:16px 12px 8px;height:380px;box-sizing:border-box}.feed .in{height:100%;overflow:hidden}
+.fr{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule);font-size:12px}
+.fr .tm{width:40px;color:var(--muted)} .fr .s{flex:1;font-family:'JetBrains Mono',monospace;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{width:22px;height:22px;font-size:10px;border-width:2px}
+.today{margin-top:22px;padding:16px 14px 10px}
+.st{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--rule);font-size:13px} .st b{font-weight:400;font-size:20px}
+/* 2 party */
+.t2{display:grid;grid-template-columns:1fr 360px;gap:20px;padding:22px 20px 20px;height:690px;box-sizing:border-box}
+.party{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pc{display:flex;gap:14px;padding:12px;height:196px;box-sizing:border-box}
+.pc.wait{border-color:var(--acc)}
+.pl{display:flex;flex-direction:column;align-items:center;gap:8px;width:76px}
+.lv{font-size:12px;color:var(--muted)} .lv b{font-weight:400;color:var(--fg);font-size:16px}
+.pr{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.hp{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)} .hp .k{width:38px}
+.hpb{flex:1;height:10px;border:2px solid var(--border);border-radius:2px;padding:1px;box-sizing:content-box} .hpb i{display:block;height:100%}
+.hp .v{width:34px;text-align:right;color:var(--fg);font-size:12px}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:12px;border-top:1px dashed var(--rule);padding-top:6px}
+.moves span{display:flex;justify-content:space-between} .moves em{font-style:normal;color:var(--muted)}
+.card{padding:18px 16px 14px}
+.cardtop{display:flex;gap:14px;align-items:center;border-bottom:2px solid var(--rule);padding-bottom:12px;margin-bottom:8px}
+.medals{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;margin-top:12px}
+.md{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;color:var(--muted);text-align:center;letter-spacing:.04em}
+.md i{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:18px;border:3px double var(--fg);border-radius:50%;background:var(--sel)}
+.md.lock i{border-color:var(--rule);color:var(--rule);background:transparent} .md.lock{color:var(--rule)}
+/* 3 timeline */
+.t3{padding:22px 20px 20px;height:690px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px}
+.big{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.big .box{padding:14px 16px 12px} .big b{display:block;font-weight:400;font-size:30px;line-height:1.1} .big span{font-size:11px;color:var(--muted);letter-spacing:.1em}
+.big small{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px}
+.tl{padding:18px 14px 10px;flex:1}
+.axis{display:flex;margin-left:250px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--rule);padding-bottom:4px}
+.axis span{flex:1}
+.lane{display:flex;align-items:center;height:30px;border-bottom:1px solid var(--rule)}
+.ll{width:250px;display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap;overflow:hidden}
+.ll .ttl{overflow:hidden;text-overflow:ellipsis}
+.track{flex:1;position:relative;height:100%}
+.seg{position:absolute;top:8px;height:14px;border-radius:2px}
+.seg.w{background:repeating-linear-gradient(45deg,var(--muted) 0 2px,transparent 2px 5px);opacity:.8}
+.seg.now{background:var(--acc)}
+.nowl{position:absolute;top:0;bottom:0;border-left:2px dashed var(--fg)}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lower .box{padding:16px 14px 12px}
+.heat{display:grid;grid-template-columns:30px repeat(24,1fr);gap:2px;font-size:10px;color:var(--muted)}
+.heat i{height:11px;border-radius:1px}
+.mix{display:flex;height:22px;border:2px solid var(--border);border-radius:3px;overflow:hidden;margin:6px 0 10px}
+.leg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 12px;font-size:12px} .leg span{display:flex;gap:6px;align-items:center} .leg i{width:10px;height:10px;display:inline-block}
+/* feasibility */
+table{border-collapse:collapse;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:12.5px;max-width:1210px}
+td,th{border:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top;color:var(--muted)} th{color:var(--fg);font-weight:400;font-family:'DotGothic16'}
+td:first-child{color:var(--fg)}
+</style></head><body><div class="wrap">
+<h1>iPad · the control tower</h1>
+<div class="sub">A second view on iPad, next to today's two columns: a high-level overview of every project, with a few fun numbers. A switch in the header flips between MENU (what you have now) and TOWER; a two-finger swipe does the same, and the app remembers which one you left on. Same rules as everywhere: red only when a session needs you, project colours from the badges, DotGothic + mono, no emoji. iPad Pro 11" landscape at real size; portrait stacks the same blocks into one column.</div>
+
+<section class="dir"><h2>The switch</h2><p>A small hardware-style slide switch in the middle of the header, like the power switch on a handheld. MENU on the left, TOWER on the right. The TOWER view still has ANSWER NEXT in the corner whenever something waits, and tapping any session in it opens MENU with that session in the right column.</p>
+<div style="display:flex;gap:60px;align-items:center;font-size:13px">
+  <div class="sw"><span>MENU</span><span class="trk"><span class="knob" style="left:2px"></span></span><span class="off">TOWER</span></div>
+  <div class="sw"><span class="off">MENU</span><span class="trk"><span class="knob" style="left:26px"></span></span><span>TOWER</span></div>
+</div></section>
+
+<section class="dir"><h2>1 · Tower</h2><p>One tile per project, each with a pen holding its sessions as sheep: asleep when ready, walking when working, red with a ! when one needs you. A strip under each pen shows today's activity per hour. On the right, RADIO is a live log across all sessions (the same LOG lines as the chat, just merged), and TODAY has a handful of counts. The calmest of the three: it is the home screen's status panel, grown up.</p>
+<div class="cap">Tower · one waiting</div><div class="pad" id="p1"></div></section>
+
+<section class="dir"><h2>2 · Party</h2><p>The RPG status screen: each project is a party member. LV is how many sessions it has had, the bars are today's activity against its best day and how much of Claude's time it took, MOVES are its most used tools. On the right a herder card with all-time numbers and medals earned along the way (first answer from Pocket, night owl, 100 Bash in a day). The most playful: medals are the part that might be too much.</p>
+<div class="cap">Party</div><div class="pad" id="p2"></div></section>
+
+<section class="dir"><h2>3 · Timeline</h2><p>Air-traffic control for the day: one lane per session, bars where Claude worked, hatched where it waited on you, and a red bar at the now line for the one waiting right now. Above it, four headline numbers; below, which hours of the week are busiest and what Claude spends its tools on. The most "control tower", and the most honest about where your time goes.</p>
+<div class="cap">Timeline · today</div><div class="pad" id="p3"></div></section>
+
+<section class="dir"><h2>What the numbers need</h2><p>Every number is a count or a time. No message text is stored or shown beyond what the chat already shows.</p>
+<table>
+<tr><th>Number</th><th>Source</th></tr>
+<tr><td>Sessions per project and state, the sheep, last activity, the now line</td><td>Today's API (<code>/v0/agents</code>, <code>/v0/stream</code>). Can be built now.</td></tr>
+<tr><td>RADIO feed</td><td>The stream already carries new messages per session; the app would show tool calls from all sessions. Can be built now, but it keeps the stream busy while the view is open.</td></tr>
+<tr><td>Today's activity per hour, tool counts, MOVES, tool mix, worked / waited time, busy hours</td><td>Needs a backend endpoint, e.g. <code>GET /v0/stats?since=</code>, computed on linuxbox from the transcripts. Counting on the phone would mean downloading every transcript.</td></tr>
+<tr><td>LV, all-time numbers, medals</td><td>Same endpoint, all-time. Medals for things done from Pocket (answers, images) could be counted on the device instead.</td></tr>
+</table></section>
+</div>
+
+<script>
+const P={PO:'#8FB06A',PR:'#F0B44C',SD:'#5FB3B3',ES:'#7AA7E0',CH:'#A58BD6',DF:'#C9A25E'};
+const NAME={PO:'pocketfold',PR:'photo-reel',SD:'site-drafts',ES:'EventShop-api',CH:'Chores',DF:'dotfiles'};
+const ACC='#F2584A',FG='#E4E2D8',MU='#A5A49C';
+// pixel sheep, 4px cells
+const SHEEP=['...ww.ww....','..wwwwwwww..','.wwwwwwwwhh.','wwwwwwwwwhhh','wwwwwwwwwwh.','.wwwwwwwww..','.w.w...w.w..'];
+const SHEEP2=['...ww.ww....','..wwwwwwww..','.wwwwwwwwhh.','wwwwwwwwwhhh','wwwwwwwwwwh.','.wwwwwwwww..','..w.w.w.w...'];
+function sheep(state,c=4){
+  const rows=state==='work'?SHEEP2:SHEEP, body=state==='wait'?ACC:state==='ready'?MU:FG, face=state==='wait'?'#4A1712':state==='ready'?'#6E7076':MU;
+  let r='';rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r+=`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}" fill="${ch==='w'?body:face}"/>`}));
+  const top=state==='wait'?`<span class="bl" style="position:absolute;top:-16px;left:18px;color:${ACC};font-size:15px">!</span>`:state==='ready'?`<span style="position:absolute;top:-14px;left:36px;color:${MU};font-size:12px">z</span>`:'';
+  return `<span style="position:relative;display:inline-block"><svg width="${12*c}" height="${7*c}" shape-rendering="crispEdges" style="display:block">${r}</svg>${top}</span>`;
+}
+const badge=(k,s=40,f=15)=>`<span class="bdg" style="width:${s}px;height:${s}px;border-color:${P[k]};color:${P[k]};font-size:${f}px">${k}</span>`;
+const sw=on=>`<div class="sw"><span class="${on?'off':''}">MENU</span><span class="trk"><span class="knob" style="left:${on?26:2}px"></span></span><span class="${on?'':'off'}">TOWER</span></div>`;
+const header=`<div class="sb"><span>14:32</span><span>▮▮▮ 81%</span></div><header class="hd"><span class="logo">POCKET</span><span class="kana">ポケット</span>${sw(true)}<span class="lk"><i></i>linuxbox LINK</span><span class="mn">≡</span></header>`;
+const answer=`<div class="abtn">ANSWER NEXT<b>A</b></div>`;
+const hours=a=>`<div class="bar">${a.map(v=>`<i style="height:${Math.max(2,v*18)}px;${v?'':''}"></i>`).join('')}</div>`;
+function hourBar(k,a){return `<div class="bar">${a.map(v=>`<i style="height:${v?Math.round(4+v*14):2}px;background:${v?P[k]:'#33353A'}"></i>`).join('')}</div>`}
+
+// ---------- 1 tower
+const proj=[
+ {k:'PO',s:['wait','work'],last:'now',h:[0,0,0,0,0,0,0,0,.3,.8,1,.6,.4,.9,1,.5,0,0,0,0,0,0,0,0],wait:true},
+ {k:'PR',s:['work','ready'],last:'now',h:[0,0,0,0,0,0,0,0,.5,.6,.2,0,.3,.7,.8,.3,0,0,0,0,0,0,0,0]},
+ {k:'DF',s:['work'],last:'2m',h:[0,0,0,0,0,0,0,0,0,0,0,0,0,.2,.6,.4,0,0,0,0,0,0,0,0]},
+ {k:'ES',s:['ready','ready','ready','ready'],last:'3h',h:[0,0,0,0,0,0,0,0,.9,1,.7,.2,0,0,0,0,0,0,0,0,0,0,0,0]},
+ {k:'SD',s:['ready'],last:'21m',h:[0,0,0,0,0,0,0,0,0,.4,.5,.2,.6,.8,.1,0,0,0,0,0,0,0,0,0]},
+ {k:'CH',s:['ready'],last:'4d',h:Array(24).fill(0)},
+];
+const word={wait:'waiting',work:'working',ready:'ready'};
+function who(s){const c={};s.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).map(([k,v])=>`<span style="color:${k==='wait'?ACC:MU}">${v} ${word[k]}</span>`).join(' · ')}
+const tiles=proj.map(p=>`<div class="box tile${p.wait?' wait':''}"><div class="th">${badge(p.k)}<div><div class="tn">${NAME[p.k]}</div><div class="ts">${p.s.length} session${p.s.length>1?'s':''}</div></div></div>
+ <div class="pen"><span class="who">${who(p.s)}</span>${p.s.map(x=>sheep(x)).join('')}</div>${hourBar(p.k,p.h)}<div class="foot"><span>TODAY 08 → 16</span><span>last ${p.last}</span></div></div>`).join('');
+const feed=[
+ ['14:32','PO','asks you: Bash  cargo test -p pocket-server',1],
+ ['14:31','PR','READ  notes/market-sizing.md'],
+ ['14:31','DF','EDIT  zsh/aliases.zsh'],
+ ['14:30','PO','BASH  xcodebuild test  OK'],
+ ['14:29','PR','WEB  search: herd management apps'],
+ ['14:28','DF','BASH  stow -R zsh  OK'],
+ ['14:27','PO','EDIT  Views/TowerView.swift'],
+ ['14:25','PR','WRITE  drafts/brief-v3.md'],
+ ['14:24','PO','BASH  git status  OK'],
+ ['14:22','SD','ready · Studio documents extra…'],
+ ['14:20','PO','READ  docs/design.md'],
+];
+const feedHtml=feed.map(f=>`<div class="fr"><span class="tm">${f[0]}</span>${badge(f[1],22,10)}<span class="s" style="${f[3]?'color:'+ACC:''}">${f[2]}</span></div>`).join('');
+document.getElementById('p1').innerHTML=header+`<div class="t1"><div>
+ <div class="box lcd"><div class="cnt"><b style="color:${ACC}">1</b><span>WAIT</span></div><div class="cnt"><b>3</b><span>WORK</span></div><div class="cnt"><b>8</b><span>READY</span></div><div class="cnt"><b>6</b><span>PROJECTS</span></div>
+ <div class="msg"><span style="color:${ACC}">pocketfold wants Bash · 1m</span><br>linuxbox up 6d · 3 sessions started today</div></div>
+ <div class="grid">${tiles}</div></div>
+ <div><div class="box feed"><span class="tag">RADIO</span><div class="in">${feedHtml}</div></div>
+ <div class="box today"><span class="tag">TODAY</span>
+  <div class="st"><span>tool calls</span><b>214</b></div><div class="st"><span>of which Bash</span><b>96</b></div><div class="st"><span>answered from Pocket</span><b>9</b></div><div class="st"><span>longest run</span><b>47m</b></div><div class="st" style="border:0"><span>busiest</span><b style="color:${P.PO}">PO</b></div>
+ </div></div></div>`+answer;
+
+// ---------- 2 party
+const party=[
+ {k:'PO',lv:31,act:.92,share:.41,st:'1 waiting',w:1,mv:[['BASH',96],['EDIT',58],['READ',41],['WRITE',9]]},
+ {k:'PR',lv:22,act:.55,share:.24,st:'1 working',mv:[['READ',44],['WEB',31],['WRITE',12],['EDIT',6]]},
+ {k:'ES',lv:47,act:.38,share:.18,st:'4 ready',mv:[['EDIT',34],['BASH',29],['READ',20],['GREP',8]]},
+ {k:'SD',lv:12,act:.30,share:.09,st:'1 ready',mv:[['EDIT',17],['READ',11],['BASH',5],['WRITE',2]]},
+ {k:'DF',lv:5,act:.20,share:.06,st:'1 working',mv:[['BASH',12],['EDIT',7],['READ',3],['—','']]},
+ {k:'CH',lv:9,act:0,share:0,st:'resting · 4d',mv:[['READ',0],['EDIT',0],['BASH',0],['—','']]},
+];
+const pcs=party.map(p=>`<div class="box pc${p.w?' wait':''}"><div class="pl">${badge(p.k,64,24)}<span class="lv">LV <b>${p.lv}</b></span><span style="font-size:11px;color:${p.w?ACC:MU}">${p.st}</span></div>
+ <div class="pr"><div class="tn">${NAME[p.k]}</div>
+ <div class="hp"><span class="k">ACT</span><span class="hpb"><i style="width:${p.act*100}%;background:${P[p.k]}"></i></span><span class="v">${Math.round(p.act*100)}%</span></div>
+ <div class="hp"><span class="k">SHARE</span><span class="hpb"><i style="width:${p.share*100}%;background:${FG}"></i></span><span class="v">${Math.round(p.share*100)}%</span></div>
+ <div class="moves">${p.mv.map(m=>`<span>${m[0]}<em>${m[1]}</em></span>`).join('')}</div></div></div>`).join('');
+const medals=[['A','FIRST A',0],['z','NIGHT OWL',0],['100','CENTURION',0],['5','SHEPHERD',0],['▣','SNAPSHOT',0],['!','QUICK DRAW',0],['2h','MARATHON',1],['×5','CLEAN SWEEP',1]];
+document.getElementById('p2').innerHTML=header+`<div class="t2"><div class="party">${pcs}</div>
+ <div class="box card"><span class="tag">HERDER</span><div class="cardtop">${sheep('work',6)}<div><div style="font-size:20px">YOU</div><div class="ts">herding since 2026-10-28</div><div class="ts">ID linuxbox-0001</div></div></div>
+ <div class="st"><span>sessions</span><b>126</b></div><div class="st"><span>tool calls</span><b>8,412</b></div><div class="st"><span>answers from Pocket</span><b>63</b></div><div class="st"><span>photos sent</span><b>11</b></div><div class="st"><span>quickest answer</span><b>4s</b></div>
+ <div style="font-size:12px;color:${MU};margin-top:14px;letter-spacing:.06em">MEDALS 6/8</div>
+ <div class="medals">${medals.map(m=>`<div class="md${m[2]?' lock':''}"><i>${m[2]?'?':m[0]}</i>${m[1]}</div>`).join('')}</div></div></div>`+answer;
+
+// ---------- 3 timeline (08:00 → 16:00, now 14:32)
+const T0=8,T1=16,pct=h=>((h-T0)/(T1-T0)*100);
+const lanes=[
+ {k:'PO',t:'iPad tower mock',seg:[[9.2,10.4],[10.6,11.9],[13.1,14.4]],wt:[[10.4,10.6],[11.9,12.3]],now:true},
+ {k:'PO',t:'iPhone app test session',seg:[[8.3,9.1],[13.4,14.53]]},
+ {k:'PR',t:'Event Shop flexible documents',seg:[[8.5,9.6],[12.7,14.53]],wt:[[9.6,9.9]]},
+ {k:'PR',t:'Recent research status',seg:[[9.9,10.5]]},
+ {k:'DF',t:'zsh aliases cleanup',seg:[[13.6,14.53]]},
+ {k:'SD',t:'Site drafts extra section',seg:[[9.4,10.8],[12.2,13.9]],wt:[[10.8,11.2]]},
+ {k:'ES',t:'Event Shop agentic core',seg:[[8.1,10.9]]},
+ {k:'ES',t:'GitHub latest data and main…',seg:[[9.0,9.5],[10.2,11.1]]},
+ {k:'ES',t:'EventShop-api and…',seg:[[8.0,8.6]]},
+ {k:'ES',t:'Environment variables',seg:[[11.3,11.6]]},
+];
+const NOW=14.53;
+const laneHtml=lanes.map(l=>`<div class="lane"><div class="ll">${badge(l.k,22,10)}<span class="ttl">${l.t}</span></div><div class="track">
+ ${l.seg.map(s=>`<i class="seg" style="left:${pct(s[0])}%;width:${pct(s[1])-pct(s[0])}%;background:${P[l.k]}"></i>`).join('')}
+ ${(l.wt||[]).map(s=>`<i class="seg w" style="left:${pct(s[0])}%;width:${pct(s[1])-pct(s[0])}%"></i>`).join('')}
+ ${l.now?`<i class="seg now bl" style="left:${pct(14.42)}%;width:${pct(NOW)-pct(14.42)+.6}%"></i>`:''}
+ <span class="nowl" style="left:${pct(NOW)}%"></span></div></div>`).join('');
+const axis=Array.from({length:T1-T0},(_,i)=>`<span>${String(T0+i).padStart(2,'0')}</span>`).join('');
+const days=['MON','TUE','WED','THU','FRI','SAT','SUN'];
+function lvl(d,h){const work=d<5?(h>=8&&h<=18?1:0):(h>=10&&h<=14?.4:0);const eve=(h>=20&&h<=23)?.5:0;const n=(Math.sin(d*7.1+h*1.7)+1)/2;return Math.min(1,(work*.7+eve*.6)*(.5+n))}
+const heat=days.map((d,i)=>`<span>${d}</span>`+Array.from({length:24},(_,h)=>{const v=lvl(i,h);return `<i style="background:${v<.05?'#1F2023':'#E4E2D8'};opacity:${v<.05?1:.15+v*.85};${v<.05?'border:1px solid #33353A;box-sizing:border-box':''}"></i>`}).join('')).join('');
+const mix=[['BASH',34,P.PO],['EDIT',22,P.ES],['READ',20,P.SD],['WEB',9,P.PR],['WRITE',8,P.CH],['OTHER',7,'#6E7076']];
+document.getElementById('p3').innerHTML=header+`<div class="t3">
+ <div class="big"><div class="box"><b>5h 12m</b><span>CLAUDE WORKED</span><small>across 10 sessions</small></div><div class="box"><b>38m</b><span>WAITED ON YOU</span><small>in 5 prompts</small></div><div class="box"><b>1m 40s</b><span>MEDIAN ANSWER</span><small>9 of them from Pocket</small></div><div class="box"><b style="color:${ACC}">1</b><span>NEEDS YOU NOW</span><small style="color:${ACC}">pocketfold · wants Bash · 1m</small></div></div>
+ <div class="box tl"><span class="tag">TODAY · 08:00 → NOW</span><div class="axis">${axis}</div>${laneHtml}
+  <div style="display:flex;gap:22px;margin:10px 0 0 250px;font-size:11px;color:${MU}"><span><i style="display:inline-block;width:18px;height:8px;background:${P.ES};vertical-align:middle"></i> working</span><span><i class="seg w" style="position:static;display:inline-block;width:18px;height:8px;vertical-align:middle"></i> waited on you</span><span><i style="display:inline-block;width:18px;height:8px;background:${ACC};vertical-align:middle"></i> needs you now</span></div></div>
+ <div class="lower"><div class="box"><span class="tag">BUSY HOURS · THIS WEEK</span><div class="heat">${heat}</div></div>
+  <div class="box"><span class="tag">TOOL MIX · TODAY · 214 CALLS</span><div class="mix">${mix.map(m=>`<i style="width:${m[1]}%;background:${m[2]}"></i>`).join('')}</div><div class="leg">${mix.map(m=>`<span><i style="background:${m[2]}"></i>${m[0]} ${m[1]}%</span>`).join('')}</div></div></div>
+ </div>`;
+</script></body></html>

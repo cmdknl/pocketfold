@@ -1,0 +1,181 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pocket · quests</title><link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#141517;--panel:#1F2023;--border:#6E7076;--fg:#E4E2D8;--muted:#A5A49C;--rule:#33353A;--sel:#2B2D31;--acc:#F2584A;--onacc:#160806;--accm:#4A1712}
+body{margin:0;background:#0b0b0c;color:var(--fg);font-family:'DotGothic16',monospace}
+.wrap{padding:40px}
+h1{font-weight:400;font-size:30px;margin:0 0 6px}
+.sub,.dir p{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:13px;max-width:1250px;line-height:1.6}
+.dir{margin-top:54px} .dir h2{font-weight:400;font-size:22px;margin:0 0 4px} .dir p{margin:0 0 18px;font-size:12.5px}
+.row{display:flex;gap:36px;align-items:flex-start;flex-wrap:wrap} .cap{font-size:13px;color:var(--muted);margin-bottom:8px}
+.mono{font-family:'JetBrains Mono',monospace}
+.pad{width:1210px;height:834px;background:var(--bg);border-radius:26px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #000,0 0 0 11px #2a2a2c}
+.ph{width:390px;height:844px;background:var(--bg);border-radius:44px;overflow:hidden;position:relative;box-shadow:0 0 0 8px #000,0 0 0 9px #2a2a2c}
+.sb{display:flex;justify-content:space-between;padding:12px 28px 4px;font-family:-apple-system,system-ui;font-weight:600;font-size:14px}
+.ph .sb{padding:16px 30px 8px;font-size:15px}
+.hd{display:flex;align-items:center;gap:12px;padding:6px 20px 12px;border-bottom:2px solid var(--rule)}
+.logo{font-size:24px;letter-spacing:.08em} .kana{font-size:12px;color:var(--muted)}
+.lk{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px} .lk i{width:8px;height:8px;background:var(--fg)} .mn{font-size:22px}
+.sw{margin:0 auto;display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.1em}.sw .off{color:var(--muted)}
+.trk{width:58px;height:22px;border:3px double var(--border);border-radius:3px;position:relative;background:var(--panel)}
+.knob{position:absolute;top:2px;width:24px;height:12px;background:var(--fg)}
+.box{border:4px double var(--border);border-radius:6px;background:var(--panel);position:relative}
+.tag{position:absolute;top:-11px;left:10px;background:var(--bg);padding:0 6px;font-size:12px;color:var(--muted);letter-spacing:.06em}
+.bdg{position:relative;flex:none;border:2px solid;border-radius:4px;display:flex;align-items:center;justify-content:center;letter-spacing:.04em}
+.mk{position:absolute;right:-7px;bottom:-7px;width:15px;height:15px;font-size:10px;display:flex;align-items:center;justify-content:center;border-radius:3px;border:1px solid var(--border);background:var(--bg);color:var(--fg)}
+.cols{display:flex;height:744px}
+.left{width:360px;border-right:2px solid var(--rule);padding:16px 12px;box-sizing:border-box;position:relative}
+.right{flex:1;position:relative;display:flex;justify-content:center}
+.inner{width:720px;display:flex;flex-direction:column;height:100%}
+.lcd{padding:10px 14px;display:flex;align-items:flex-end;gap:16px;margin-bottom:16px}
+.cnt{display:flex;flex-direction:column} .cnt b{font-weight:400;font-size:28px;line-height:1} .cnt span{font-size:10px;color:var(--muted);letter-spacing:.1em}
+.menu{padding-top:8px;margin-bottom:16px}
+.mrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--rule)} .mrow:last-child{border-bottom:0}
+.tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .t1{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .t2{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{font-size:12px;color:var(--muted)}
+.cur{width:12px;font-size:12px}
+/* quest box */
+.quest{padding-top:10px;margin-bottom:16px;border-color:var(--fg)}
+.qh{display:flex;align-items:center;gap:10px;padding:6px 10px 8px;border-bottom:2px solid var(--rule)}
+.flag{font-size:11px;letter-spacing:.1em;padding:1px 6px;background:var(--fg);color:var(--bg);border-radius:2px}
+.prog{display:flex;gap:4px;padding:6px 10px 8px;font-size:10.5px;color:var(--muted);border-bottom:1px solid var(--rule)}
+.prog span{flex:1;text-align:center;padding:2px 0;border:1px solid var(--rule)} .prog .done{color:var(--fg);border-color:var(--border)} .prog .now{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.mem{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 22px;border-bottom:1px solid var(--rule)} .mem:last-child{border-bottom:0}
+.role{width:24px;height:24px;border:2px solid var(--border);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:11px;flex:none;position:relative}
+.lead{border-color:var(--fg);background:var(--fg);color:var(--bg)}
+.mem.wait{background:var(--acc);color:var(--onacc)} .mem.wait .t2,.mem.wait .tm{color:var(--accm)} .mem.wait .role{border-color:var(--onacc)}
+.mem.sel{background:var(--sel);outline:2px solid var(--fg);outline-offset:-2px} .mem.wait.sel{background:var(--acc);outline-color:var(--onacc)}
+.dim{opacity:.55}
+/* chat */
+.ch{display:flex;align-items:center;gap:10px;padding:12px 4px 12px;border-bottom:2px solid var(--rule)}
+.chip{border:2px solid var(--border);border-radius:4px;padding:3px 8px;font-size:12px;color:var(--muted)}
+.feed{flex:1;padding:18px 4px;display:flex;flex-direction:column;gap:18px;justify-content:flex-end;overflow:hidden}
+.you{align-self:flex-end;max-width:480px;background:var(--fg);color:var(--bg);border-radius:6px;padding:12px 14px;font-size:14.5px;position:relative;line-height:1.5}
+.name{position:absolute;top:-12px;left:10px;background:var(--fg);color:var(--bg);font-size:11.5px;padding:1px 8px;border-radius:2px;letter-spacing:.06em}
+.you .name{left:auto;right:10px;background:var(--bg);color:var(--fg);border:1px solid var(--border)}
+.dlg{border:4px double var(--border);border-radius:6px;background:var(--panel);padding:18px 14px 14px;position:relative}
+.dtx{font-size:14.5px;line-height:1.7}
+.brief{margin-top:10px;border:2px dashed var(--border);border-radius:4px;padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.6;color:var(--fg)}
+.brief b{font-family:'DotGothic16';font-weight:400;color:var(--muted);letter-spacing:.08em;font-size:11px}
+code{font-family:'JetBrains Mono',monospace;font-size:12.5px;background:var(--sel);border:1px solid var(--rule);padding:1px 5px;border-radius:3px}
+.log{border:2px dashed var(--rule);border-radius:6px;padding:10px 12px 6px;position:relative} .lgt{position:absolute;top:-9px;left:10px;background:var(--bg);padding:0 5px;font-size:11px;color:var(--muted)}
+.lr{display:flex;gap:10px;align-items:baseline;padding:3px 0} .lt{width:44px;font-size:12px;color:var(--muted)} .ls{flex:1;font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ok{font-size:12px;color:var(--muted)}
+.cmp{display:flex;gap:12px;align-items:center;padding:12px 4px 18px;border-top:2px solid var(--rule)}
+.fld{flex:1;border:4px double var(--border);border-radius:6px;padding:12px 14px;color:var(--muted);font-size:15px}
+.abtn{width:58px;height:58px;border-radius:50%;background:var(--panel);border:3px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;border:4px double var(--fg);background:var(--fg);color:var(--bg);border-radius:6px;padding:12px 18px;font-size:15px;letter-spacing:.06em}
+.ghost{border:4px double var(--border);border-radius:6px;padding:12px 18px;font-size:15px;color:var(--fg);display:flex;align-items:center;justify-content:center}
+.ro{display:flex;align-items:center;gap:12px;padding:14px 4px 20px;border-top:2px solid var(--rule);font-size:13px;color:var(--muted)}
+.ro .ghost{font-size:13px;padding:8px 12px;margin-left:auto}
+.ro .bigbtn{font-size:13px;padding:8px 12px}
+.ansb{position:absolute;right:20px;bottom:18px;display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.08em;color:var(--acc)}
+.ansb b{width:60px;height:60px;border-radius:50%;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;font-weight:400;font-size:26px}
+.bl{animation:bl 1s steps(1) infinite} @keyframes bl{50%{opacity:0}}
+/* form */
+.dimbg{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.sheet{position:absolute;left:205px;top:60px;width:800px;height:720px;background:var(--bg);border:4px double var(--border);border-radius:10px;padding:18px 24px;box-sizing:border-box}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:16px} .sh .t{font-size:20px;letter-spacing:.06em}
+.lbl{font-size:12px;color:var(--muted);letter-spacing:.08em;margin:14px 0 6px}
+.inp{border:4px double var(--border);border-radius:6px;padding:10px 12px;font-size:14.5px;background:var(--panel)}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.pk{display:flex;align-items:center;gap:8px;border:2px solid var(--rule);border-radius:4px;padding:5px 10px 5px 6px;font-size:13px}
+.pk.on{border-color:var(--fg);background:var(--sel)}
+.rl{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-bottom:1px solid var(--rule)} .rl:last-child{border:0}
+.rl .role{width:30px;height:30px;font-size:13px}
+.rl .tx{flex:1} .rl .nm{font-size:15px;display:flex;gap:10px;align-items:center} .rl .sm{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.rl .ed{font-size:12px;color:var(--muted);display:flex;gap:14px}
+.mini{font-size:10px;letter-spacing:.1em;padding:0 5px;border:1px solid var(--muted);border-radius:2px;color:var(--muted)}
+/* party card */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:22px 20px}
+.qc{grid-column:1/3;padding:14px 16px;display:flex;gap:20px;border-color:var(--fg)}
+.portraits{display:flex;gap:14px}
+.por{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;color:var(--muted);letter-spacing:.06em}
+.por .role{width:52px;height:52px;font-size:20px}
+.pc{display:flex;gap:14px;padding:12px;height:150px;box-sizing:border-box}
+.hp{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)} .hp .k{width:38px}
+.hpb{flex:1;height:10px;border:2px solid var(--border);border-radius:2px;padding:1px} .hpb i{display:block;height:100%}
+.ph .hd{padding:6px 14px 10px} .ph .logo{font-size:22px}
+</style></head><body><div class="wrap">
+<h1>Quests</h1>
+<div class="sub">A small team of Claude sessions for one goal, steered as one unit (docs/quests.md). You form the party, the leader works out the brief with you, and once you agree it starts the members. On home a quest is one box: you talk to the leader, members are read-only, and their permission prompts still come to you, labelled with their role. Example: the quest from this very session, building the iPhone Party.</div>
+
+<section class="dir"><h2>1 · Form the party</h2><p>NEW QUEST from home (next to + New session) or from Party. Pick a project from the allowlist, write the goal, and keep or change the default roles. Every role has a one-line summary of what it does, which becomes its role prompt; tap to edit, rename or remove, + ROLE to add. One role leads (★): the only one that starts now and the only one you talk to.</p>
+<div class="cap">iPad · New quest sheet</div><div class="pad" id="q1"></div></section>
+
+<section class="dir"><h2>2 · Agree the brief</h2><p>Only the leader runs; the members wait, dimmed. The leader asks its questions and drafts the brief in the chat. When it's right, BRIEF OK sends a fixed message ("The brief is agreed. Start the party.") and the leader starts the members with it. The quest's progress line moves from BRIEF to UNDERWAY.</p>
+<div class="cap">iPad · leader chat, brief in progress</div><div class="pad" id="q2"></div></section>
+
+<section class="dir"><h2>3 · Underway</h2><p>A member opens read-only: its chat and LOG, no composer, and a bar that sends you to the leader. Its permission prompt is still yours: the row turns red as "BUILDER wants Bash" and ANSWER NEXT goes there. "Talk to BUILDER directly" stays as an escape hatch behind a confirmation.</p>
+<div class="cap">iPad · following the builder, its prompt waiting</div><div class="pad" id="q3"></div></section>
+
+<section class="dir"><h2>4 · In Party</h2><p>A quest is one wide party card above the project cards: the goal, its members as portraits with their state, the progress line, and today's numbers for the quest. Tapping a portrait opens that member; tapping the card opens the leader.</p>
+<div class="cap">iPad · Party with a quest</div><div class="pad" id="q4"></div></section>
+
+<section class="dir"><h2>5 · iPhone</h2><p>The same pieces in one column: the quest box on home, the leader chat with BRIEF OK above the composer, a member read-only, and NEW QUEST as a pushed form.</p>
+<div class="row"><div><div class="cap">Home with a quest</div><div class="ph" id="p1"></div></div><div><div class="cap">Leader · brief</div><div class="ph" id="p2"></div></div><div><div class="cap">Builder · read-only</div><div class="ph" id="p3"></div></div></div></section>
+</div>
+<script>
+const ACC='#F2584A',FG='#E4E2D8',MU='#A5A49C';
+const C={PO:'#7AA7E0',ES:'#8FB06A',PR:'#F0B44C'};
+const badge=(k,s=30,f=12,m='',wait)=>`<span class="bdg" style="width:${s}px;height:${s}px;border-color:${C[k]};color:${C[k]};font-size:${f}px">${k}${m?`<span class="mk" style="${wait?`background:${ACC};color:#160806;border-color:${ACC}`:''}">${m}</span>`:''}</span>`;
+const sw=`<div class="sw"><span>MENU</span><span class="trk"><span class="knob" style="left:2px"></span></span><span class="off">PARTY</span></div>`;
+const swP=`<div class="sw"><span class="off">MENU</span><span class="trk"><span class="knob" style="left:26px"></span></span><span>PARTY</span></div>`;
+const head=(s=sw)=>`<div class="sb"><span>09:12</span><span>▮▮▮ 74%</span></div><header class="hd"><span class="logo">POCKET</span><span class="kana">ポケット</span>${s}<span class="lk"><i></i>linuxbox LINK</span><span class="mn">≡</span></header>`;
+const prog=(i)=>`<div class="prog">${['PARTY','BRIEF','UNDERWAY','REVIEW','DONE'].map((s,j)=>`<span class="${j<i?'done':j===i?'now':''}">${s}</span>`).join('')}</div>`;
+function questBox(stage,opts={}){
+ const m=opts.members||[];
+ return `<div class="box quest"><span class="tag">QUEST</span><div class="qh">${badge('PO',30,12)}<span class="tt"><span class="t1">Party on iPhone</span><span class="t2">pocketfold · 3 members</span></span>${opts.wait?`<span class="tm" style="color:${ACC}">!</span>`:''}</div>${prog(stage)}
+ ${m.map(x=>`<div class="mem${x.wait?' wait':''}${x.sel?' sel':''}${x.dim?' dim':''}"><span class="role${x.lead?' lead':''}">${x.r[0]}</span><span class="tt"><span class="t1">${x.r}${x.lead?' ★':''}</span><span class="t2">${x.s}</span></span><span class="tm">${x.t||''}</span></div>`).join('')}</div>`;
+}
+const lcd=(w,k,r)=>`<div class="box lcd"><div class="cnt"><b style="${w?'color:'+ACC:'color:'+MU}">${w}</b><span>WAIT</span></div><div class="cnt"><b>${k}</b><span>WORK</span></div><div class="cnt"><b>${r}</b><span>READY</span></div></div>`;
+const others=`<div class="box menu"><span class="tag">READY</span><div class="mrow">${badge('ES',30,12,'z')}<span class="tt"><span class="t1">Event Shop agentic core</span><span class="t2">EventShop-api</span></span><span class="tm">2h</span></div><div class="mrow">${badge('PR',30,12,'z')}<span class="tt"><span class="t1">Recent research status</span><span class="t2">photo-reel</span></span><span class="tm">1d</span></div></div>`;
+const newRow=`<div style="display:flex;gap:10px"><div class="ghost" style="flex:1;font-size:13px;padding:9px">+ NEW SESSION</div><div class="ghost" style="flex:1;font-size:13px;padding:9px;border-color:${FG}">⚑ NEW QUEST</div></div>`;
+
+// 1 form
+const roles=[['S','STRATEGIST',1,'Leads. Works out the brief with you, splits the work, starts and steers the others, reports progress.'],['B','BUILDER',0,'Builds what the brief describes, commits on the agreed branch, reports back to the leader.'],['R','REVIEWER',0,'Reviews the builder\'s work against the brief and reports findings. Changes no code.']];
+document.getElementById('q1').innerHTML=head()+`<div class="cols"><div class="left">${lcd(0,1,9)}${others}${newRow}</div><div class="right"></div></div><div class="dimbg"></div>
+<div class="sheet"><div class="sh"><span style="font-size:18px">⚑</span><span class="t">NEW QUEST</span><span style="margin-left:auto;color:${MU};font-size:14px">CANCEL</span></div>
+<div class="lbl">PROJECT</div><div class="pick"><span class="pk on">${badge('PO',24,10)}pocketfold</span><span class="pk">${badge('ES',24,10)}EventShop-api</span><span class="pk">${badge('PR',24,10)}photo-reel</span></div>
+<div class="lbl">GOAL</div><div class="inp">Party on iPhone: a small version of the iPad overview, MENU/PARTY switch, herder strip.</div>
+<div class="lbl" style="display:flex;justify-content:space-between"><span>PARTY · 3 ROLES</span><span>DEFAULTS · tap a role to change it</span></div>
+<div class="box" style="padding:0">${roles.map(r=>`<div class="rl"><span class="role${r[2]?' lead':''}">${r[0]}</span><div class="tx"><div class="nm">${r[1]}${r[2]?' <span class="mini">★ LEADS</span>':''}</div><div class="sm">${r[3]}</div></div><div class="ed"><span>EDIT</span>${r[2]?'':'<span>REMOVE</span>'}</div></div>`).join('')}</div>
+<div style="display:flex;gap:12px;margin-top:14px"><div class="ghost" style="font-size:13px;padding:8px 14px">+ ROLE</div><span style="color:${MU};font-size:12px;align-self:center" class="mono">Starts the strategist only, in manual mode. It starts the others once you agree the brief.</span></div>
+<div style="position:absolute;right:24px;bottom:20px;display:flex;gap:12px;align-items:center"><span style="font-size:13px;color:${MU}">no worktree · works on a branch only if you agree</span><div class="bigbtn">START QUEST ▶</div></div></div>`;
+
+// 2 brief
+const mem2=[{r:'STRATEGIST',lead:1,s:'drafting the brief',t:'now',sel:1},{r:'BUILDER',s:'waits for the brief',dim:1},{r:'REVIEWER',s:'waits for the brief',dim:1}];
+document.getElementById('q2').innerHTML=head()+`<div class="cols"><div class="left">${lcd(0,1,9)}${questBox(1,{members:mem2})}${others}</div><div class="right"><div class="inner">
+<div class="ch"><span class="role lead" style="width:34px;height:34px;font-size:15px">S</span><span class="tt"><span class="t1" style="font-size:17px">STRATEGIST · Party on iPhone</span><span class="t2">quest leader · pocketfold · manual</span></span><span class="chip">CLOSE QUEST</span></div>
+<div class="feed"><div class="you"><span class="name">YOU</span>Direction A from the mock. Tower and Timeline stay iPad-only.</div>
+<div class="log"><span class="lgt">LOG</span><div class="lr"><span class="lt">READ</span><span class="ls">docs/design.md §14</span><span class="ok">OK</span></div><div class="lr"><span class="lt">READ</span><span class="ls">docs/mockups/party-phone.html</span><span class="ok">OK</span></div></div>
+<div class="dlg"><span class="name">STRATEGIST</span><div class="dtx">Here's the brief. One question left: should a card tap on the phone push the session, or switch to MENU like the iPad?
+<div class="brief"><b>BRIEF</b><br>Goal: Party on iPhone, direction A.<br>BUILDER: switch in the phone header, card list, herder strip and sheet. Branch <code>overview</code>.<br>REVIEWER: check against §14 and the mock; iPad unchanged.<br>Done when: tests pass, both simulators checked, pushed, no PR.</div></div></div></div>
+<div style="display:flex;gap:12px;align-items:center;padding:10px 4px 0"><span style="font-size:13px;color:${MU}">Happy with the brief?</span><div class="bigbtn" style="margin-left:auto;font-size:13px;padding:8px 14px">BRIEF OK ▶ start the party</div></div>
+<div class="cmp"><div class="fld">Push it, like the phone does now.</div><div class="abtn">A</div></div></div></div></div>`;
+
+// 3 underway
+const mem3=[{r:'STRATEGIST',lead:1,s:'steering · 2 of 4 steps',t:'1m'},{r:'BUILDER',s:'wants Bash',t:'40s',wait:1,sel:1},{r:'REVIEWER',s:'waits for the build',t:'',dim:1}];
+document.getElementById('q3').innerHTML=head()+`<div class="cols"><div class="left">${lcd(1,1,9)}${questBox(2,{members:mem3,wait:1})}${others}</div><div class="right"><div class="inner">
+<div class="ch"><span class="role" style="width:34px;height:34px;font-size:15px;border-color:${ACC};color:${ACC}">B</span><span class="tt"><span class="t1" style="font-size:17px">BUILDER · Party on iPhone</span><span class="t2">member · read-only · pocketfold</span></span><span class="chip">⋯</span></div>
+<div class="feed"><div class="you" style="background:var(--sel);color:var(--fg);border:2px solid var(--border)"><span class="name">STRATEGIST</span>Brief agreed. Build the switch in the phone header first, then the card list. Branch overview.</div>
+<div class="log"><span class="lgt">LOG</span><div class="lr"><span class="lt">EDIT</span><span class="ls">Views/PartyView.swift</span><span class="ok">OK</span></div><div class="lr"><span class="lt">EDIT</span><span class="ls">Views/HomeView.swift</span><span class="ok">OK</span></div><div class="lr"><span class="lt">WRITE</span><span class="ls">Views/PartyPhoneList.swift</span><span class="ok">OK</span></div><div class="lr"><span class="lt">BASH</span><span class="ls" style="color:${ACC}">xcodebuild test -scheme PocketFold -destination …</span><span class="ok bl" style="color:${ACC}">▮</span></div></div>
+<div class="box" style="border-color:${ACC};padding:14px"><div style="color:${ACC};font-size:13px;letter-spacing:.08em">BUILDER WANTS TO RUN</div><div class="mono" style="font-size:13px;margin-top:6px">xcodebuild test -scheme PocketFold -destination 'platform=iOS Simulator,name=iPhone 17e'</div><div style="margin-top:10px;font-size:13px;color:${MU}">Answer with A, as any prompt. The leader never answers for you.</div></div></div>
+<div class="ro"><span>Members are read-only. You steer the quest through the leader.</span><div class="ghost">Talk to BUILDER directly…</div><div class="bigbtn">MESSAGE STRATEGIST ▶</div></div></div></div></div><div class="ansb" style="right:auto;left:120px">ANSWER NEXT<b>A</b></div>`;
+
+// 4 party
+const card=(k,n,lv,act,share,st)=>`<div class="box pc"><div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:64px">${badge(k,56,20)}<span style="font-size:12px;color:${MU}">LV <b style="font-weight:400;color:${FG};font-size:15px">${lv}</b></span></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between"><span>${n}</span><span style="font-size:11px;color:${MU}">${st}</span></div><div class="hp"><span class="k">ACT</span><span class="hpb"><i style="width:${act}%;background:${C[k]}"></i></span></div><div class="hp"><span class="k">SHARE</span><span class="hpb"><i style="width:${share}%;background:${FG}"></i></span></div></div></div>`;
+document.getElementById('q4').innerHTML=head(swP)+`<div class="pgrid">
+<div class="box qc"><span class="tag">QUEST</span><div style="display:flex;flex-direction:column;gap:6px;width:300px"><div style="display:flex;gap:10px;align-items:center">${badge('PO',30,12)}<span style="font-size:18px">Party on iPhone</span></div><span class="t2">pocketfold · started 08:40 · 32m</span><div style="margin-top:8px;border:1px solid var(--rule)">${prog(2)}</div><span class="t2" style="margin-top:6px">leader: "switch done, card list next"</span></div>
+<div class="portraits">${[['S','STRATEGIST','steering',0,1],['B','BUILDER','wants Bash',1],['R','REVIEWER','waiting',0]].map(p=>`<div class="por"><span class="role${p[4]?' lead':''}" style="${p[3]?`border-color:${ACC};color:${ACC}`:''}">${p[0]}${p[3]?`<span class="mk bl" style="background:${ACC};color:#160806;border-color:${ACC}">!</span>`:''}</span>${p[1]}<span style="color:${p[3]?ACC:MU}">${p[2]}</span></div>`).join('')}</div>
+<div style="margin-left:auto;display:flex;flex-direction:column;gap:8px;font-size:13px;min-width:200px"><div class="hp" style="font-size:12px"><span style="flex:1">tool calls</span><b style="font-weight:400;color:${FG};font-size:18px">84</b></div><div class="hp" style="font-size:12px"><span style="flex:1">worked</span><b style="font-weight:400;color:${FG};font-size:18px">27m</b></div><div class="hp" style="font-size:12px"><span style="flex:1">waited on you</span><b style="font-weight:400;color:${FG};font-size:18px">2m</b></div></div></div>
+${card('PO','pocketfold',6,76,40,'quest · 3 sessions')}${card('ES','EventShop-api',12,17,42,'1 ready')}${card('PR','photo-reel',22,0,0,'resting · 1d')}</div><div class="ansb">ANSWER NEXT<b>A</b></div>`;
+
+// phones
+const ph=(back,title)=>`<div class="sb"><span>09:12</span><span>▮▮▮ 74</span></div><header class="hd">${back?`<span style="font-size:20px">◀</span>`:''}<span class="logo" style="${back?'font-size:17px;letter-spacing:0':''}">${title||'POCKET'}</span>${back?'':`<div class="sw" style="margin-left:10px;font-size:11px;gap:6px"><span>MENU</span><span class="trk" style="width:40px;height:16px"><span class="knob" style="left:2px;width:17px;height:8px"></span></span><span class="off">PARTY</span></div>`}<span class="lk" style="font-size:12px"><i></i>linuxbox</span></header>`;
+document.getElementById('p1').innerHTML=ph()+`<div style="padding:12px">${lcd(1,1,9)}${questBox(2,{members:mem3.map(m=>({...m,sel:0})),wait:1})}${others}${newRow}</div><div class="ansb" style="right:16px;bottom:30px">ANSWER NEXT<b>A</b></div>`;
+document.getElementById('p2').innerHTML=ph(1,'STRATEGIST · Party on iPhone')+`<div style="display:flex;flex-direction:column;height:760px;padding:0 12px"><div class="feed" style="padding:14px 0"><div class="log"><span class="lgt">LOG</span><div class="lr"><span class="lt">READ</span><span class="ls">docs/design.md §14</span><span class="ok">OK</span></div></div>
+<div class="dlg"><span class="name">STRATEGIST</span><div class="dtx" style="font-size:14px">The brief. One question: push or switch on card tap?<div class="brief" style="font-size:11px"><b>BRIEF</b><br>BUILDER: header switch, card list, herder sheet. Branch <code>overview</code>.<br>REVIEWER: against §14 and the mock.</div></div></div></div>
+<div class="bigbtn" style="font-size:13px;padding:9px;margin-bottom:10px">BRIEF OK ▶ start the party</div><div class="cmp" style="padding:10px 0 30px"><div class="fld" style="font-size:14px">Say something…</div><div class="abtn" style="width:52px;height:52px">A</div></div></div>`;
+document.getElementById('p3').innerHTML=ph(1,'BUILDER · read-only')+`<div style="display:flex;flex-direction:column;height:760px;padding:0 12px"><div class="feed" style="padding:14px 0"><div class="you" style="background:var(--sel);color:var(--fg);border:2px solid var(--border);font-size:13.5px"><span class="name">STRATEGIST</span>Brief agreed. Switch first, then the card list.</div>
+<div class="log"><span class="lgt">LOG</span><div class="lr"><span class="lt">EDIT</span><span class="ls">Views/PartyView.swift</span><span class="ok">OK</span></div><div class="lr"><span class="lt">WRITE</span><span class="ls">PartyPhoneList.swift</span><span class="ok">OK</span></div><div class="lr"><span class="lt">BASH</span><span class="ls" style="color:${ACC}">xcodebuild test …</span><span class="ok bl" style="color:${ACC}">▮</span></div></div>
+<div class="box" style="border-color:${ACC};padding:12px"><div style="color:${ACC};font-size:12px;letter-spacing:.08em">BUILDER WANTS TO RUN</div><div class="mono" style="font-size:12px;margin-top:6px">xcodebuild test -scheme PocketFold …</div></div></div>
+<div style="display:flex;gap:10px;padding:10px 0 30px;border-top:2px solid var(--rule)"><div class="ghost" style="flex:1;font-size:12px;padding:10px 6px">MESSAGE LEADER</div><div class="bigbtn" style="flex:1;font-size:12px;padding:10px 6px;background:${ACC};border-color:${ACC};color:#160806">A · ANSWER</div></div></div>`;
+</script></body></html>

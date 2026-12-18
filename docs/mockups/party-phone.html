@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pocket · Party on iPhone</title><link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#141517;--panel:#1F2023;--border:#6E7076;--fg:#E4E2D8;--muted:#A5A49C;--rule:#33353A;--sel:#2B2D31;--acc:#F2584A;--onacc:#160806}
+body{margin:0;background:#0b0b0c;color:var(--fg);font-family:'DotGothic16',monospace}
+.wrap{padding:40px}
+h1{font-weight:400;font-size:30px;margin:0 0 6px}
+.sub,.dir p{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:13px;max-width:1250px;line-height:1.6}
+.dir{margin-top:50px} .dir h2{font-weight:400;font-size:22px;margin:0 0 4px} .dir p{margin:0 0 18px;font-size:12.5px}
+.row{display:flex;gap:36px;align-items:flex-start;flex-wrap:wrap} .cap{font-size:13px;color:var(--muted);margin-bottom:8px}
+.ph{width:390px;height:844px;background:var(--bg);border-radius:44px;overflow:hidden;position:relative;box-shadow:0 0 0 8px #000,0 0 0 9px #2a2a2c}
+.sb{display:flex;justify-content:space-between;padding:16px 30px 8px;font-family:-apple-system,system-ui;font-weight:600;font-size:15px}
+.hd{display:flex;align-items:center;gap:8px;padding:6px 14px 10px}
+.logo{font-size:22px;letter-spacing:.08em} .lk{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px} .lk i{width:7px;height:7px;background:var(--fg)} .mn{font-size:20px;margin-left:8px}
+.box{border:4px double var(--border);border-radius:6px;background:var(--panel);position:relative}
+.tag{position:absolute;top:-11px;left:10px;background:var(--bg);padding:0 6px;font-size:11px;color:var(--muted);letter-spacing:.06em}
+.bdg{position:relative;flex:none;border:2px solid;border-radius:4px;display:flex;align-items:center;justify-content:center;letter-spacing:.04em}
+.mk{position:absolute;right:-7px;bottom:-7px;width:15px;height:15px;font-size:10px;display:flex;align-items:center;justify-content:center;border-radius:3px;border:1px solid var(--border);background:var(--bg);color:var(--fg)}
+/* switch, compact */
+.sw{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.08em;margin-left:10px}.sw .off{color:var(--muted)}
+.trk{width:40px;height:16px;border:3px double var(--border);border-radius:3px;position:relative;background:var(--panel)}
+.knob{position:absolute;top:2px;width:17px;height:8px;background:var(--fg)}
+/* party list */
+.list{padding:8px 12px;display:flex;flex-direction:column;gap:12px}
+.pc{display:flex;gap:12px;padding:10px 10px 9px}
+.pc.wait{border-color:var(--acc)}
+.pl{display:flex;flex-direction:column;align-items:center;gap:5px;width:54px}
+.lv{font-size:11px;color:var(--muted)} .lv b{font-weight:400;color:var(--fg);font-size:14px}
+.pr{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.nm{display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px} .nm span:last-child{font-size:11px;color:var(--muted)}
+.hp{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)} .hp .k{width:40px}
+.hpb{flex:1;height:7px;border:2px solid var(--border);border-radius:2px;padding:1px} .hpb i{display:block;height:100%}
+.hp .v{width:28px;text-align:right;color:var(--fg);font-size:11px}
+.mv{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .mv b{color:var(--fg);font-weight:400}
+.herd{margin:6px 12px 14px;padding:10px 12px;display:flex;align-items:center;gap:12px}
+.hn{font-size:15px} .hs{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted)}
+.nums{margin-left:auto;display:flex;gap:12px;text-align:right} .nums b{display:block;font-weight:400;font-size:16px} .nums span{font-size:9.5px;color:var(--muted);letter-spacing:.08em}
+.md{width:26px;height:26px;border-radius:50%;border:3px double var(--fg);display:flex;align-items:center;justify-content:center;font-size:11px;background:var(--sel);flex:none}
+.md.lock{border-color:var(--rule);color:var(--rule);background:transparent}
+.medrow{display:flex;gap:7px;align-items:center;padding:0 14px 6px;font-size:11px;color:var(--muted)}
+.abtn{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:14px 16px 30px;border-top:2px solid var(--rule);background:var(--bg);font-size:13px;letter-spacing:.08em;color:var(--acc)}
+.abtn b{width:58px;height:58px;border-radius:50%;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;font-weight:400;font-size:26px}
+.bl{animation:bl 1s steps(1) infinite} @keyframes bl{50%{opacity:0}}
+/* home pieces */
+.lcd{margin:0 12px 14px;padding:12px 14px;display:flex;align-items:flex-end;gap:16px}
+.cnt{display:flex;flex-direction:column} .cnt b{font-weight:400;font-size:30px;line-height:1} .cnt span{font-size:10px;color:var(--muted);letter-spacing:.1em}
+.strip{display:flex;gap:10px;padding:0 12px 4px;overflow:hidden}
+.chipc{flex:none;width:92px;padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;color:var(--muted)}
+.chipc.wait{border-color:var(--acc)}
+.mini{width:100%;height:5px;border:1px solid var(--border);padding:1px} .mini i{display:block;height:100%}
+.menu{margin:16px 12px 0;padding-top:8px}
+.mrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--rule)} .mrow:last-child{border:0}
+.t1{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .t2{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .tm{font-size:12px;color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0 10px} .dots i{width:6px;height:6px;background:var(--rule)} .dots i.on{background:var(--fg)}
+.sheetbg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:560px;background:var(--bg);border-top:4px double var(--border);border-radius:14px 14px 0 0;padding:10px 16px}
+.grab{width:40px;height:5px;background:var(--rule);border-radius:3px;margin:0 auto 14px}
+.st{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--rule);font-size:13px} .st b{font-weight:400;font-size:18px}
+.medals{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;margin-top:12px}
+.mm{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9.5px;color:var(--muted)} .mm .md{width:36px;height:36px;font-size:14px}
+</style></head><body><div class="wrap">
+<h1>Party on iPhone</h1>
+<div class="sub">The iPad's Party, made small for the phone. Same data from /v0/stats, same rule that red is only for "needs you now". Two ways to reach it: A puts the same MENU ◀▶ PARTY switch in the phone header and makes Party its own page; B keeps one home screen and adds the party as a swipeable strip under the status panel. Real numbers from today's iPad screenshot.</div>
+
+<section class="dir"><h2>A · Its own page, same switch</h2><p>The header gets a compact version of the iPad switch. Party is a one-column list: badge with LV, state, ACT and SHARE as thin bars, the top three moves on one line. The herder is a slim strip at the top with the medals in a row; tapping it opens the full herder card as a sheet. A card tap opens that project's session, as on iPad. The other overviews from Settings stay iPad-only: Tower and Timeline need the width.</p>
+<div class="row"><div><div class="cap">Party · nothing waiting</div><div class="ph" id="a1"></div></div><div><div class="cap">Party · one waiting</div><div class="ph" id="a2"></div></div><div><div class="cap">Herder sheet</div><div class="ph" id="a3"></div></div></div></section>
+
+<section class="dir"><h2>B · A strip on home</h2><p>No switch: home stays one screen. Under the status panel, a strip of small party chips you swipe sideways (badge, LV, state, one ACT bar); dots show there's more. Tapping a chip opens that project's session; tapping PARTY opens the full list from A as a pushed screen. Lighter, but the numbers get less room.</p>
+<div class="row"><div><div class="cap">Home with the party strip</div><div class="ph" id="b1"></div></div><div><div class="cap">PARTY ▶ pushed</div><div class="ph" id="b2"></div></div></div></section>
+</div>
+<script>
+const ACC='#F2584A',FG='#E4E2D8',MU='#A5A49C';
+const C={ES1:'#8FB06A',ES2:'#F0B44C',PO:'#7AA7E0',ES3:'#5FB3B3',CH:'#5FB3B3',KI:'#8FB06A'};
+const party=[
+ {c:'ES1',l:'ES',n:'EventShop-api',lv:10,act:.17,share:.42,st:'1 working',m:'·',mv:[['BASH','2,414'],['READ',310],['WRITE',151]]},
+ {c:'ES2',l:'ES',n:'EventShop-core',lv:1,act:.83,share:.40,st:'1 ready',m:'z',mv:[['BASH',498],['WRITE',46],['READ',19]]},
+ {c:'PO',l:'PO',n:'pocketfold',lv:5,act:.76,share:.17,st:'1 ready',m:'z',mv:[['BASH',260],['WRITE',10],['ASK',4]]},
+ {c:'ES3',l:'ES',n:'Event-Shop',lv:18,act:0,share:0,st:'resting · 4d',m:'-',mv:[['BASH','2,877'],['READ',406],['WRITE',116]]},
+ {c:'CH',l:'CH',n:'Chores',lv:5,act:0,share:0,st:'resting · 10d',m:'-',mv:[['BASH',19],['FETCH',7],['SEARCH',3]]},
+ {c:'KI',l:'KI',n:'kiln',lv:1,act:0,share:0,st:'resting · 10d',m:'-',mv:[['BASH',10],['READ',9]]},
+];
+const SHEEP=['...ww.ww....','..wwwwwwww..','.wwwwwwwwhh.','wwwwwwwwwhhh','wwwwwwwwwwh.','.wwwwwwwww..','.w.w...w.w..'];
+const sheep=(c=3)=>{let r='';SHEEP.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r+=`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}" fill="${ch==='w'?FG:MU}"/>`}));return `<svg width="${12*c}" height="${7*c}" shape-rendering="crispEdges">${r}</svg>`};
+const badge=(p,s,f,wait)=>`<span class="bdg" style="width:${s}px;height:${s}px;border-color:${C[p.c]};color:${C[p.c]};font-size:${f}px">${p.l}<span class="mk" style="${wait?`background:${ACC};color:#160806;border-color:${ACC}`:''}">${wait?'!':p.m}</span></span>`;
+const sw=on=>`<div class="sw"><span class="${on?'off':''}">MENU</span><span class="trk"><span class="knob" style="left:${on?18:2}px"></span></span><span class="${on?'':'off'}">PARTY</span></div>`;
+const head=(on)=>`<div class="sb"><span>11:26</span><span>▮▮▮ 79</span></div><header class="hd"><span class="logo">POCKET</span>${on===null?'':sw(on)}<span class="lk"><i></i>linuxbox</span><span class="mn">≡</span></header>`;
+const medals=[['A',1],['z',0],['100',0],['5',0],['▣',1],['!',1],['2h',1],['×5',1]];
+const herdStrip=`<div class="box herd"><span class="tag">HERDER</span>${sheep(3)}<div><div class="hn">LINUXBOX</div><div class="hs">since 2026-10-25</div></div><div class="nums"><div><b>107</b><span>SESS</span></div><div><b>13.6k</b><span>TOOLS</span></div><div><b>0</b><span>ANSW</span></div></div></div>
+ <div class="medrow">MEDALS 3/8 ${medals.map(m=>`<span class="md${m[1]?' lock':''}">${m[1]?'?':m[0]}</span>`).join('')} <span style="margin-left:auto">▶</span></div>`;
+function card(p,wait){const st=wait?`<span style="color:${ACC}">wants Bash · 1m</span>`:`<span>${p.st}</span>`;
+ return `<div class="box pc${wait?' wait':''}"><div class="pl">${badge(p,42,16,wait)}<span class="lv">LV <b>${p.lv}</b></span></div><div class="pr"><div class="nm"><span>${p.n}</span>${st}</div>
+ <div class="hp"><span class="k">ACT</span><span class="hpb"><i style="width:${p.act*100}%;background:${C[p.c]}"></i></span><span class="v">${Math.round(p.act*100)}%</span></div>
+ <div class="hp"><span class="k">SHARE</span><span class="hpb"><i style="width:${p.share*100}%;background:${FG}"></i></span><span class="v">${Math.round(p.share*100)}%</span></div>
+ <div class="mv">${p.mv.map(m=>`${m[0]} <b>${m[1]}</b>`).join(' · ')}</div></div></div>`}
+const answer=`<div class="abtn">ANSWER NEXT<b>A</b></div>`;
+document.getElementById('a1').innerHTML=head(true)+herdStrip+`<div class="list">${party.map(p=>card(p)).join('')}</div>`;
+const pw=[party[2],party[0],party[1],party[3],party[4]];
+document.getElementById('a2').innerHTML=head(true)+herdStrip+`<div class="list">${pw.map((p,i)=>card(p,i===0)).join('')}</div>`+answer;
+document.getElementById('a3').innerHTML=head(true)+herdStrip+`<div class="list">${party.slice(0,3).map(p=>card(p)).join('')}</div><div class="sheetbg"></div><div class="sheet"><div class="grab"></div>
+ <div style="display:flex;gap:14px;align-items:center;border-bottom:2px solid var(--rule);padding-bottom:12px">${sheep(5)}<div><div style="font-size:20px">LINUXBOX</div><div class="hs">herding since 2026-10-25</div></div></div>
+ <div class="st"><span>sessions</span><b>107</b></div><div class="st"><span>tool calls</span><b>13,658</b></div><div class="st"><span>answers from Pocket</span><b>0</b></div><div class="st"><span>photos sent</span><b>0</b></div><div class="st"><span>quickest answer</span><b>—</b></div>
+ <div style="font-size:12px;color:${MU};margin-top:14px">MEDALS 3/8</div><div class="medals">${[['?','FIRST A',1],['z','NIGHT OWL'],['100','CENTURION'],['5','SHEPHERD'],['?','SNAPSHOT',1],['?','QUICK DRAW',1],['?','MARATHON',1],['?','CLEAN SWEEP',1]].map(m=>`<div class="mm"><span class="md${m[2]?' lock':''}">${m[0]}</span>${m[1]}</div>`).join('')}</div></div>`;
+// B
+const chip=(p,wait)=>`<div class="box chipc${wait?' wait':''}">${badge(p,34,13,wait)}<span>LV <b style="color:${FG};font-weight:400">${p.lv}</b></span><span class="mini"><i style="width:${p.act*100}%;background:${C[p.c]}"></i></span><span style="${wait?'color:'+ACC:''};white-space:nowrap">${wait?'waiting':p.st.replace('resting · ','zz ')}</span></div>`;
+const lcd=`<div class="box lcd"><div class="cnt"><b style="color:${ACC}">1</b><span>WAIT</span></div><div class="cnt"><b>1</b><span>WORK</span></div><div class="cnt"><b>2</b><span>READY</span></div><span style="margin-left:auto">${sheep(4)}</span></div>`;
+const rows=[['PO','pocketfold','wants Bash','1m',1],['ES1','EventShop-api','working','now'],['ES2','EventShop-core','ready','12m'],['PO','pocketfold','ready','40m']];
+const pr=Object.fromEntries(party.map(p=>[p.c,p]));
+document.getElementById('b1').innerHTML=head(null)+lcd+`<div style="display:flex;justify-content:space-between;padding:0 14px 8px;font-size:12px;color:${MU};letter-spacing:.08em"><span>PARTY</span><span style="color:${FG}">ALL ▶</span></div><div class="strip">${chip(party[2],1)}${chip(party[0])}${chip(party[1])}${chip(party[3])}</div><div class="dots"><i class="on"></i><i></i></div>
+ <div class="box menu"><span class="tag">WAITING · WORKING · READY</span>${rows.map(r=>`<div class="mrow" style="${r[4]?`background:${ACC};color:#160806`:''}">${badge(pr[r[0]],30,11,r[4])}<span class="tt"><span class="t1">${r[1]}</span><span class="t2" style="${r[4]?'color:#4A1712':''}">${r[2]}</span></span><span class="tm" style="${r[4]?'color:#4A1712':''}">${r[3]}</span></div>`).join('')}</div>`+answer;
+document.getElementById('b2').innerHTML=`<div class="sb"><span>11:26</span><span>▮▮▮ 79</span></div><header class="hd"><span style="font-size:20px">◀</span><span class="logo" style="font-size:20px">PARTY</span><span class="lk"><i></i>linuxbox</span></header>`+herdStrip+`<div class="list">${pw.map((p,i)=>card(p,i===0)).join('')}</div>`+answer;
+</script></body></html>

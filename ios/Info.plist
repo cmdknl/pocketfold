@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists/1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- One window: two iPad windows would share one AppModel and its path. Merged with the
+	     generated keys (GENERATE_INFOPLIST_FILE). -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<!-- The pairing link pocketfold://add?host=… (docs/design.md, "Pairing link"). The app asks
+	     before it adds anything. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>io.github.cmdknl.pocketfold.pairing</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>pocketfold</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Scan QR code on the setup screen. -->
+	<key>NSCameraUsageDescription</key>
+	<string>Pocket uses the camera only to scan the pairing code your computer shows.</string>
+	<!-- Only standard HTTPS (URLSession) to the configured host: exempt from export documentation,
+	     so App Store Connect doesn't ask on every upload. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+</dict>
+</plist>

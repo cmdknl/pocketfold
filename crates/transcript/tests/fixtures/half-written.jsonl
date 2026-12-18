@@ -1,0 +1,3 @@
+{"parentUuid":null,"isSidechain":false,"type":"user","message":{"role":"user","content":"Run the tests"},"uuid":"h1","timestamp":"2026-10-05T06:00:00.000Z","origin":{"kind":"human"}}
+{"parentUuid":"h1","isSidechain":false,"type":"assistant","message":{"id":"msg_h1","role":"assistant","content":[{"type":"text","text":"Running them now."}]},"apiBlockIndex":0,"uuid":"ha1","timestamp":"2026-10-05T06:00:02.000Z"}
+{"parentUuid":"ha1","isSidechain":false,"type":"assistant","message":{"id":"msg_h2","role":"assistant","content":[{"type":"text","text":"All tests pa

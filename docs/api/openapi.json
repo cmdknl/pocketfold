@@ -1,0 +1,2412 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Pocket Fold",
+    "description": "Chat with Claude Code agents running in herdr. Reached only via `tailscale serve`, which sets the `Tailscale-User-Login` header; every /v0 request requires an allowlisted login.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    },
+    "version": "0"
+  },
+  "paths": {
+    "/v0/agents": {
+      "get": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "list_agents",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentList"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "start_agent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartAgentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Started, in manual permission mode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartedAgent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid first prompt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`project_not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`project_not_ready`: Claude stopped at a startup dialog and the new tab was closed. `start_in_progress`: another session is starting.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/agents/{id}": {
+      "delete": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "close_agent",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Agent id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Closed: the session's pane is gone, and with it the tab if that was its last pane. The transcript stays on disk."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/agents/{id}/messages": {
+      "get": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "messages",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Agent id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Return messages older than this id (`next_before` of the previous page).",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Page size, 1–200 (default 50).",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`agent_not_found`, or `no_transcript` for a session without one. A session started from the phone has an empty list until Claude writes its transcript.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/agents/{id}/messages/{msg}/full": {
+      "get": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "full_tool_output",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Agent id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "msg",
+            "in": "path",
+            "description": "Message id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FullToolOutput"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/agents/{id}/pending": {
+      "get": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "pending",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Agent id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pending"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`not_pending`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/agents/{id}/prompt": {
+      "post": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "prompt",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Agent id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Submitted"
+          },
+          "400": {
+            "description": "Empty without images, longer than 16 KiB, contains control characters, more than 5 images, or an unknown image id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`agent_blocked`: answer the pending prompt first. `member_needs_direct`: the session is a quest member that doesn't lead; send `direct: true` to talk to it anyway.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/agents/{id}/respond": {
+      "post": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "respond",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Agent id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RespondRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Sent"
+          },
+          "400": {
+            "description": "Unknown choice or option number outside 1–9",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`not_pending`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/images": {
+      "post": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "upload_image",
+        "requestBody": {
+          "description": "The image itself, at most 10 MB, with `Content-Type` `image/png`, `image/jpeg`, `image/gif` or `image/webp`. HEIC isn't supported: convert it to JPEG.",
+          "content": {
+            "image/*": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Stored. Send the id with a prompt; the image is deleted once Claude has read it, when its session closes, or after a day (an hour if never sent).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadedImage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a PNG, JPEG, GIF or WebP image, or not the declared type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Larger than 10 MB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Image uploads are off on this backend",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/info": {
+      "get": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "info",
+        "responses": {
+          "200": {
+            "description": "This computer's name and the backend's version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Info"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/projects": {
+      "get": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "list_projects",
+        "responses": {
+          "200": {
+            "description": "Projects new sessions can be started in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectList"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/quests": {
+      "get": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "list_quests",
+        "responses": {
+          "200": {
+            "description": "Open quests, then those closed in the last 24 hours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestList"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "start_quest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartQuestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The leader started in a new tab, in manual mode, and was given the goal. The other roles start once the brief is agreed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartedQuest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Goal or roles not valid: 1–200 characters of goal; 1–5 roles, exactly one leading, unique names of 1–16 letters, digits, spaces, `-` or `_`; summaries of 1–300 characters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`project_not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`project_not_ready` or `start_in_progress`, as for a session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/quests/{id}": {
+      "delete": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "close_quest",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Quest id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Every member's pane is closed and the quest is done. Transcripts stay on disk."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`quest_not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/quests/{id}/brief-ok": {
+      "post": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "brief_ok",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Quest id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The quest is underway: the leader got \"The brief is agreed. Start the party.\" and may now start the members",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quest"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`quest_not_found`, or `agent_not_found` when the leader isn't running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`wrong_stage`: already agreed, or closed. `agent_blocked`: the leader waits on a prompt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/stats": {
+      "get": {
+        "tags": [
+          "routes"
+        ],
+        "operationId": "stats",
+        "responses": {
+          "200": {
+            "description": "Counts and times for the overview, no message text",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stats"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Still counting: the backend started moments ago",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/stream": {
+      "get": {
+        "tags": [
+          "ws"
+        ],
+        "description": "WebSocket. The server sends `StreamEvent` JSON text frames; events are hints to refetch. After a gap (slow client) it sends `agents_changed`. Client messages are ignored. The server pings every 20 s and closes the socket if a ping goes unanswered.",
+        "operationId": "stream",
+        "responses": {
+          "101": {
+            "description": "Switching protocols; then `StreamEvent` text frames"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Agent": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "project",
+          "status",
+          "permission_mode",
+          "has_transcript"
+        ],
+        "properties": {
+          "has_transcript": {
+            "type": "boolean",
+            "description": "False when the Claude session could not be mapped; chat history is then unavailable."
+          },
+          "id": {
+            "$ref": "#/components/schemas/String"
+          },
+          "last_activity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "RFC 3339 timestamp of the last transcript activity, if known."
+          },
+          "permission_mode": {
+            "$ref": "#/components/schemas/PermissionMode",
+            "description": "The mode at the last read, up to a few seconds old. It can't be read while `blocked`, so a\nblocked agent shows the last mode seen before the prompt."
+          },
+          "project": {
+            "type": "string",
+            "description": "Last path component of the working directory, e.g. `photo-reel`. For a Claude Code\nworktree (`<folder>/.claude/worktrees/<name>`) it is the folder's, and `worktree` is set."
+          },
+          "quest": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AgentQuest",
+                "description": "The quest this session belongs to, if any."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AgentRole",
+                "description": "Its role in that quest."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/AgentStatus"
+          },
+          "title": {
+            "type": "string",
+            "description": "Human title (Claude's session title or terminal title)."
+          },
+          "worktree": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The worktree's name, e.g. `cart-fix`, when the session runs in one."
+          }
+        }
+      },
+      "AgentList": {
+        "type": "object",
+        "required": [
+          "agents"
+        ],
+        "properties": {
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Agent"
+            }
+          }
+        }
+      },
+      "AgentQuest": {
+        "type": "object",
+        "required": [
+          "id",
+          "goal",
+          "stage"
+        ],
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/String"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/QuestStage"
+          }
+        }
+      },
+      "AgentRole": {
+        "type": "object",
+        "required": [
+          "name",
+          "leads"
+        ],
+        "properties": {
+          "leads": {
+            "type": "boolean",
+            "description": "The leader: the one session of the quest the user talks to."
+          },
+          "name": {
+            "type": "string",
+            "description": "As the user named it, e.g. `BUILDER`."
+          }
+        }
+      },
+      "AgentStatus": {
+        "type": "string",
+        "enum": [
+          "idle",
+          "working",
+          "blocked",
+          "done",
+          "unknown"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable, e.g. `agent_blocked`, `agent_not_found`, `forbidden`."
+          },
+          "login": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "On `forbidden` only: the Tailscale login the request came with, so the app can say who\nit's signed in as. Left out when the request had none (see `reason`). Nothing is said\nabout who is allowed."
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "On `forbidden` only: `not_allowed` (a login this computer doesn't allow) or `no_login`\n(no usable login: the phone's device is tagged, or the request didn't come through\n`tailscale serve`)."
+          }
+        }
+      },
+      "Concurrency": {
+        "type": "object",
+        "required": [
+          "at",
+          "count"
+        ],
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "DayCount": {
+        "type": "object",
+        "required": [
+          "date",
+          "tool_calls"
+        ],
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "tool_calls": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "FullToolOutput": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/String"
+          },
+          "text": {
+            "type": "string",
+            "description": "Redacted, not truncated."
+          }
+        }
+      },
+      "Info": {
+        "type": "object",
+        "description": "This computer, for the app's list of computers (`GET /v0/info`).",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name chosen in setup (`name` in the config), e.g. `mybox`. `null` when none is\nset; the app then uses the host name."
+          },
+          "version": {
+            "type": "string",
+            "description": "The backend's version, e.g. `0.1.3`, so the app can tell an older backend to update."
+          }
+        }
+      },
+      "Interval": {
+        "type": "object",
+        "required": [
+          "kind",
+          "start"
+        ],
+        "properties": {
+          "end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`None`: still going on."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/IntervalKind"
+          },
+          "start": {
+            "type": "string"
+          }
+        }
+      },
+      "IntervalKind": {
+        "type": "string",
+        "enum": [
+          "working",
+          "waiting"
+        ]
+      },
+      "Message": {
+        "type": "object",
+        "required": [
+          "id",
+          "body"
+        ],
+        "properties": {
+          "body": {
+            "$ref": "#/components/schemas/MessageBody"
+          },
+          "id": {
+            "$ref": "#/components/schemas/String"
+          },
+          "timestamp": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "RFC 3339."
+          }
+        }
+      },
+      "MessageBody": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "text",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "user_text"
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "text",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "assistant_text"
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "tool",
+              "summary",
+              "kind"
+            ],
+            "properties": {
+              "call_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Claude Code's `tool_use.id`; equals `call_id` on this call's [`MessageBody::ToolResult`]."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "tool_call"
+                ]
+              },
+              "summary": {
+                "type": "string",
+                "description": "One-line summary of the input, e.g. the command or file path."
+              },
+              "tool": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "tool",
+              "preview",
+              "truncated",
+              "is_error",
+              "kind"
+            ],
+            "properties": {
+              "call_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Claude Code's `tool_result.tool_use_id`; pairs this result with its call."
+              },
+              "is_error": {
+                "type": "boolean"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "tool_result"
+                ]
+              },
+              "preview": {
+                "type": "string",
+                "description": "Redacted and truncated."
+              },
+              "tool": {
+                "type": "string"
+              },
+              "truncated": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Context was compacted here; earlier history is summarized.",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "compaction_divider"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "MessagePage": {
+        "type": "object",
+        "required": [
+          "messages"
+        ],
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "description": "Oldest first."
+          },
+          "next_before": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/String",
+                "description": "Pass as `before` to fetch older messages; `None` at the start of the conversation."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Pending": {
+        "type": "object",
+        "description": "What the agent is waiting on, read from its screen (best effort).",
+        "required": [
+          "fingerprint",
+          "screen",
+          "options"
+        ],
+        "properties": {
+          "fingerprint": {
+            "type": "string",
+            "description": "Identifies this exact prompt; echo it in [`RespondRequest`] so a stale tap\ncan't answer a newer prompt."
+          },
+          "kind": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PendingKind",
+                "description": "`None` when the screen could not be parsed; fall back to `screen`."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingOption"
+            }
+          },
+          "screen": {
+            "type": "string",
+            "description": "Visible screen text around the prompt, redacted."
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What is asked, redacted: the command, the file path or the question text.\nNever scrollback. May span several lines (a multi-line command)."
+          },
+          "tool": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Tool asking for permission, e.g. `Bash`. Only set for known tools on `permission` prompts."
+          }
+        }
+      },
+      "PendingKind": {
+        "type": "string",
+        "description": "The kind of prompt an agent is waiting on.",
+        "enum": [
+          "permission",
+          "question",
+          "other"
+        ]
+      },
+      "PendingOption": {
+        "type": "object",
+        "required": [
+          "number",
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1-based number as shown on screen.",
+            "maximum": 9,
+            "minimum": 1
+          }
+        }
+      },
+      "PermissionMode": {
+        "type": "string",
+        "description": "A session's permission mode, read from its screen. `manual` is Claude Code's default mode.",
+        "enum": [
+          "manual",
+          "accept_edits",
+          "plan",
+          "auto",
+          "unknown"
+        ]
+      },
+      "PhoneCounts": {
+        "type": "object",
+        "description": "What was done from the phone, counted by the backend since its stats were first kept.",
+        "required": [
+          "prompts",
+          "answers",
+          "images",
+          "started",
+          "closed"
+        ],
+        "properties": {
+          "answers": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Answers to prompts (`/respond`).",
+            "minimum": 0
+          },
+          "closed": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "images": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "prompts": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "quickest_answer_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "The fastest answer: from the backend seeing the session wait to the answer. Accurate to\nabout a second.",
+            "minimum": 0
+          },
+          "started": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "PhoneStats": {
+        "type": "object",
+        "required": [
+          "today",
+          "all_time"
+        ],
+        "properties": {
+          "all_time": {
+            "$ref": "#/components/schemas/PhoneCounts"
+          },
+          "first_answer_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "first_image_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "today": {
+            "$ref": "#/components/schemas/PhoneCounts"
+          }
+        }
+      },
+      "Project": {
+        "type": "object",
+        "description": "A folder that sessions can be started in, from the backend's config.",
+        "required": [
+          "key"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Pass as [`StartAgentRequest::project`]. The folder's path stays on the server."
+          }
+        }
+      },
+      "ProjectAllTime": {
+        "type": "object",
+        "required": [
+          "sessions",
+          "tool_calls",
+          "tools"
+        ],
+        "properties": {
+          "best_day": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DayCount",
+                "description": "The day with the most tool calls."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "first_activity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_activity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sessions": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "tool_calls": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "tools": {
+            "type": "object",
+            "description": "Tool calls by tool name.",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ProjectDay": {
+        "type": "object",
+        "required": [
+          "tool_calls",
+          "hourly",
+          "worked_minutes",
+          "waited_minutes",
+          "prompts"
+        ],
+        "properties": {
+          "hourly": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            },
+            "description": "Tool calls started in each local hour, 0 to 23."
+          },
+          "prompts": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Prompts typed by a person (on the PC or from the phone).",
+            "minimum": 0
+          },
+          "tool_calls": {
+            "type": "object",
+            "description": "Tool calls by tool name, subagents included.",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "waited_minutes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Time waiting on a permission prompt or a question.",
+            "minimum": 0
+          },
+          "worked_minutes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Claude Code's own working time, which leaves out waiting on prompts.",
+            "minimum": 0
+          }
+        }
+      },
+      "ProjectList": {
+        "type": "object",
+        "required": [
+          "projects"
+        ],
+        "properties": {
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            }
+          }
+        }
+      },
+      "ProjectStats": {
+        "type": "object",
+        "required": [
+          "project",
+          "today",
+          "all_time"
+        ],
+        "properties": {
+          "all_time": {
+            "$ref": "#/components/schemas/ProjectAllTime"
+          },
+          "project": {
+            "type": "string",
+            "description": "Named like [`Agent::project`]; worktrees count for their folder."
+          },
+          "today": {
+            "$ref": "#/components/schemas/ProjectDay"
+          }
+        }
+      },
+      "PromptRequest": {
+        "type": "object",
+        "properties": {
+          "direct": {
+            "type": "boolean",
+            "description": "Required to prompt a quest member that doesn't lead: members are steered through their\nleader, and talking to one directly is a deliberate choice. Ignored for other sessions."
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids from `POST /v0/images`, at most 5. Claude gets their paths after the text and reads them."
+          },
+          "text": {
+            "type": "string",
+            "description": "May be empty when `images` isn't."
+          }
+        }
+      },
+      "Quest": {
+        "type": "object",
+        "required": [
+          "id",
+          "project",
+          "goal",
+          "stage",
+          "created_at",
+          "roles",
+          "stats"
+        ],
+        "properties": {
+          "brief_agreed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the user agreed the brief."
+          },
+          "closed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the quest was closed; its members are gone."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339."
+          },
+          "goal": {
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/String",
+            "description": "E.g. `q7`."
+          },
+          "line": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The leader's progress line, e.g. `switch done, card list next`."
+          },
+          "project": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestRole"
+            },
+            "description": "In the order the user gave them."
+          },
+          "stage": {
+            "$ref": "#/components/schemas/QuestStage"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/QuestStats",
+            "description": "Since the quest started, over all its members (subagents included). Updated every 10 s or so."
+          }
+        }
+      },
+      "QuestList": {
+        "type": "object",
+        "required": [
+          "quests"
+        ],
+        "properties": {
+          "quests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Quest"
+            },
+            "description": "Open quests, then those closed in the last 24 hours; newest first."
+          }
+        }
+      },
+      "QuestRole": {
+        "type": "object",
+        "required": [
+          "name",
+          "summary",
+          "leads",
+          "state"
+        ],
+        "properties": {
+          "agent": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/String",
+                "description": "Set while the member is open in herdr."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "leads": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RoleState"
+          },
+          "summary": {
+            "type": "string"
+          }
+        }
+      },
+      "QuestStage": {
+        "type": "string",
+        "description": "Where a quest is. Forming the party happens in the app; the backend starts at `brief`.",
+        "enum": [
+          "brief",
+          "underway",
+          "review",
+          "done"
+        ]
+      },
+      "QuestStats": {
+        "type": "object",
+        "required": [
+          "tool_calls",
+          "worked_minutes",
+          "waited_minutes"
+        ],
+        "properties": {
+          "tool_calls": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "waited_minutes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "worked_minutes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "RespondAction": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Select the default (highlighted) option.",
+            "required": [
+              "choice"
+            ],
+            "properties": {
+              "choice": {
+                "type": "string",
+                "enum": [
+                  "approve"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Dismiss the prompt (Escape).",
+            "required": [
+              "choice"
+            ],
+            "properties": {
+              "choice": {
+                "type": "string",
+                "enum": [
+                  "reject"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Select a numbered option.",
+            "required": [
+              "number",
+              "choice"
+            ],
+            "properties": {
+              "choice": {
+                "type": "string",
+                "enum": [
+                  "option"
+                ]
+              },
+              "number": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 9,
+                "minimum": 1
+              }
+            }
+          }
+        ],
+        "description": "Fixed vocabulary; the server maps these to keys. No free-form key input from the phone."
+      },
+      "RespondRequest": {
+        "type": "object",
+        "required": [
+          "fingerprint",
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/RespondAction"
+          },
+          "fingerprint": {
+            "type": "string",
+            "description": "[`Pending::fingerprint`] of the prompt being answered."
+          }
+        }
+      },
+      "RoleSpec": {
+        "type": "object",
+        "required": [
+          "name",
+          "summary"
+        ],
+        "properties": {
+          "leads": {
+            "type": "boolean",
+            "description": "Exactly one role leads."
+          },
+          "name": {
+            "type": "string",
+            "description": "Shown in capitals, e.g. `BUILDER`. 1–16 characters, unique within the quest."
+          },
+          "summary": {
+            "type": "string",
+            "description": "What the role does, in one line; it becomes the role prompt. At most 300 characters."
+          }
+        }
+      },
+      "RoleState": {
+        "type": "string",
+        "enum": [
+          "not_started",
+          "live",
+          "gone"
+        ]
+      },
+      "SessionStats": {
+        "type": "object",
+        "required": [
+          "project",
+          "intervals"
+        ],
+        "properties": {
+          "agent": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/String",
+                "description": "Set while the session is open in herdr."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intervals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Interval"
+            },
+            "description": "Today's working and waiting intervals, oldest first."
+          },
+          "project": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Claude Code's session id; `None` for a session open in herdr whose transcript isn't known."
+          },
+          "worktree": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "StartAgentRequest": {
+        "type": "object",
+        "required": [
+          "project"
+        ],
+        "properties": {
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids from `POST /v0/images` to send with the first prompt. With images, `prompt` may be left out."
+          },
+          "project": {
+            "type": "string",
+            "description": "[`Project::key`]. There are no free-text paths."
+          },
+          "prompt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional first prompt."
+          }
+        }
+      },
+      "StartQuestRequest": {
+        "type": "object",
+        "required": [
+          "project",
+          "goal",
+          "roles"
+        ],
+        "properties": {
+          "goal": {
+            "type": "string",
+            "description": "At most 200 characters."
+          },
+          "project": {
+            "type": "string",
+            "description": "[`Project::key`]."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleSpec"
+            },
+            "description": "1–5 roles."
+          }
+        }
+      },
+      "StartedAgent": {
+        "type": "object",
+        "required": [
+          "agent",
+          "prompt_sent"
+        ],
+        "properties": {
+          "agent": {
+            "$ref": "#/components/schemas/Agent"
+          },
+          "prompt_sent": {
+            "type": "boolean",
+            "description": "False when there was no first prompt, or it could not be submitted. The session runs either way."
+          }
+        }
+      },
+      "StartedQuest": {
+        "type": "object",
+        "required": [
+          "quest",
+          "leader"
+        ],
+        "properties": {
+          "leader": {
+            "$ref": "#/components/schemas/Agent",
+            "description": "The leader, which is the only member running at first."
+          },
+          "quest": {
+            "$ref": "#/components/schemas/Quest"
+          }
+        }
+      },
+      "StatRecords": {
+        "type": "object",
+        "properties": {
+          "busiest_day": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DayCount",
+                "description": "Most tool calls in one day, all projects together."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "longest_turn": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TurnRecord",
+                "description": "The turn Claude worked on longest."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "most_of_one_tool": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ToolDay",
+                "description": "Most calls of one tool in one day."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "most_working_at_once": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Concurrency",
+                "description": "Most sessions working at the same time."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Stats": {
+        "type": "object",
+        "description": "Counts and times for the overview (`GET /v0/stats`). No message text. Days and hours are in the\nPC's local time zone; times are RFC 3339 UTC.",
+        "required": [
+          "generated_at",
+          "time_zone",
+          "today",
+          "observed_since",
+          "projects",
+          "sessions",
+          "week",
+          "phone",
+          "records"
+        ],
+        "properties": {
+          "data_since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The oldest activity the numbers include. Claude Code deletes transcripts after 30 days; the\nbackend keeps daily totals from then on."
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "observed_since": {
+            "type": "string",
+            "description": "When the backend started. Phone counts and live waiting states are known from here."
+          },
+          "phone": {
+            "$ref": "#/components/schemas/PhoneStats"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectStats"
+            },
+            "description": "Every project with activity, most recent first."
+          },
+          "records": {
+            "$ref": "#/components/schemas/StatRecords"
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionStats"
+            },
+            "description": "Today's sessions, plus every session open in herdr."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "IANA name, e.g. `Europe/Amsterdam`."
+          },
+          "today": {
+            "type": "string",
+            "description": "Local date, `YYYY-MM-DD`."
+          },
+          "week": {
+            "$ref": "#/components/schemas/WeekStats"
+          }
+        }
+      },
+      "StreamEvent": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "agents_changed"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "status",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/String"
+              },
+              "status": {
+                "$ref": "#/components/schemas/AgentStatus"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "status_changed"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "type"
+            ],
+            "properties": {
+              "after": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/String"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "id": {
+                "$ref": "#/components/schemas/String"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "messages_appended"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "A quest started, closed, or changed stage, progress line or members.",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "quests_changed"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "Pushed over `WS /v0/stream`. Events are hints: refetch the affected resource."
+      },
+      "String": {
+        "type": "string"
+      },
+      "ToolDay": {
+        "type": "object",
+        "required": [
+          "date",
+          "tool",
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "date": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "string"
+          }
+        }
+      },
+      "TurnRecord": {
+        "type": "object",
+        "required": [
+          "date",
+          "minutes"
+        ],
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "UploadedImage": {
+        "type": "object",
+        "description": "An image stored for the next prompt. It is deleted once Claude has read it, when its session\ncloses, or after a day; one never sent is deleted after an hour.",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "WeekStats": {
+        "type": "object",
+        "required": [
+          "days",
+          "hourly"
+        ],
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The last seven local dates, oldest first, ending today."
+          },
+          "hourly": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              }
+            },
+            "description": "Tool calls per hour: one row of 24 per day in `days`."
+          }
+        }
+      }
+    }
+  }
+}

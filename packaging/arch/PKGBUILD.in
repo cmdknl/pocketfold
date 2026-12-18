@@ -1,0 +1,22 @@
+# PKGBUILD for pocketfold, filled in by packaging/render.sh for one release.
+#   makepkg -si   (in the folder with this PKGBUILD; it downloads the release itself)
+
+pkgname=pocketfold-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="Backend for Pocket Fold: follow and steer Claude Code sessions in herdr from a phone"
+arch=('x86_64' 'aarch64')
+url="https://github.com/cmdknl/pocketfold"
+license=('MIT')
+optdepends=('tailscale: reaching the backend from the phone')
+provides=('pocketfold')
+options=('!strip' '!debug')
+source_x86_64=("pocketfold-$pkgver-linux-x86_64.tar.gz::$url/releases/download/v$pkgver/pocketfold-linux-x86_64.tar.gz")
+source_aarch64=("pocketfold-$pkgver-linux-arm64.tar.gz::$url/releases/download/v$pkgver/pocketfold-linux-arm64.tar.gz")
+sha256sums_x86_64=('@SHA_linux-x86_64@')
+sha256sums_aarch64=('@SHA_linux-arm64@')
+
+package() {
+  install -Dm755 pocketfold "$pkgdir/usr/bin/pocketfold"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

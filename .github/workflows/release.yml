@@ -1,0 +1,115 @@
+# Builds pocketfold for Linux and macOS and attaches it to a GitHub release.
+#
+# A tag `v0.x.y` (matching crates/server/Cargo.toml) makes a release. The Mac app's PocketFold.dmg
+# isn't built here (no signing secrets on GitHub): it's built and notarized on a Mac with
+# macos/scripts/release.sh and attached to the release by hand afterwards; nothing here touches it.
+# Running it by hand (Actions > release > Run workflow) only builds, so the builds can be tried
+# without a tag.
+
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_RELEASE_STRIP: "true"
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Tag matches the version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' crates/server/Cargo.toml | head -1)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "tag $GITHUB_REF_NAME doesn't match crates/server version $version" >&2
+            exit 1
+          fi
+      - run: cargo test --workspace --locked
+
+  linux:
+    needs: test
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, name: linux-x86_64 }
+          - { target: aarch64-unknown-linux-musl, name: linux-arm64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      # Static musl binaries run on any distribution; zig links the arm64 one on this x86 runner.
+      - uses: mlugg/setup-zig@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild
+      # The runner's home folder and checkout path out of the binary (panic and log locations).
+      - run: |
+          export RUSTFLAGS="--remap-path-prefix=$HOME=~ --remap-path-prefix=$GITHUB_WORKSPACE=."
+          cargo zigbuild --release --locked -p pocket-server --target ${{ matrix.target }}
+      - name: Package
+        run: |
+          mkdir -p dist
+          tar -czf "dist/pocketfold-${{ matrix.name }}.tar.gz" \
+            -C "target/${{ matrix.target }}/release" pocketfold -C "$GITHUB_WORKSPACE" LICENSE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*
+
+  macos:
+    needs: test
+    # Apple silicon; builds the Intel binary too. A fixed version: macos-latest often waited for a
+    # runner until it timed out. macOS minutes count 10x on private repos.
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - name: Build and package
+        run: |
+          mkdir -p dist
+          # The runner's home folder and checkout path out of the binary (as on Linux).
+          export RUSTFLAGS="--remap-path-prefix=$HOME=~ --remap-path-prefix=$GITHUB_WORKSPACE=."
+          for pair in aarch64-apple-darwin:macos-arm64 x86_64-apple-darwin:macos-x86_64; do
+            target=${pair%%:*}; name=${pair##*:}
+            cargo build --release --locked -p pocket-server --target "$target"
+            tar -czf "dist/pocketfold-$name.tar.gz" -C "target/$target/release" pocketfold \
+              -C "$GITHUB_WORKSPACE" LICENSE
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*
+
+  release:
+    needs: [linux, macos]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum *.tar.gz > SHA256SUMS && cat SHA256SUMS
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*
+          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes

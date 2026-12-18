@@ -1,0 +1,7 @@
+{"parentUuid":null,"isSidechain":false,"type":"user","message":{"role":"user","content":"First question"},"uuid":"r1","timestamp":"2026-10-03T08:00:00.000Z","origin":{"kind":"human"}}
+{"parentUuid":"r1","isSidechain":false,"type":"assistant","message":{"id":"msg_r1","role":"assistant","content":[{"type":"text","text":"First answer"}]},"apiBlockIndex":0,"uuid":"ra1","timestamp":"2026-10-03T08:00:02.000Z"}
+{"parentUuid":"ra1","isSidechain":false,"type":"user","message":{"role":"user","content":"Abandoned follow-up"},"uuid":"r2a","timestamp":"2026-10-03T08:01:00.000Z","origin":{"kind":"human"}}
+{"parentUuid":"r2a","isSidechain":false,"type":"assistant","message":{"id":"msg_r2a","role":"assistant","content":[{"type":"text","text":"Answer on the abandoned branch"}]},"apiBlockIndex":0,"uuid":"ra2a","timestamp":"2026-10-03T08:01:02.000Z"}
+{"type":"file-history-snapshot","messageId":"r2b","snapshot":{"trackedFileBackups":{}},"isSnapshotUpdate":false}
+{"parentUuid":"ra1","isSidechain":false,"type":"user","message":{"role":"user","content":"Edited follow-up"},"uuid":"r2b","timestamp":"2026-10-03T08:02:00.000Z","origin":{"kind":"human"}}
+{"parentUuid":"r2b","isSidechain":false,"type":"assistant","message":{"id":"msg_r2b","role":"assistant","content":[{"type":"text","text":"Answer on the live branch"}]},"apiBlockIndex":0,"uuid":"ra2b","timestamp":"2026-10-03T08:02:02.000Z"}

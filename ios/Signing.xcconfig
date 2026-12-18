@@ -1,0 +1,9 @@
+// Signing for device builds (the project's Debug and Release use this file).
+//
+// The Apple team id is not in the repository. To build for a device, put yours in
+// Signing.local.xcconfig next to this file, which git ignores, as one line:
+//
+//     DEVELOPMENT_TEAM = ABCDE12345
+//
+// Without that file the app still builds for the simulator.
+#include? "Signing.local.xcconfig"

@@ -1,0 +1,5 @@
+/target
+*.p8
+config.local.toml
+.DS_Store
+/packaging/out
