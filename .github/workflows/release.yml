@@ -3,6 +3,8 @@
 # A tag `v0.x.y` (matching crates/server/Cargo.toml) makes a release. The Mac app's PocketFold.dmg
 # isn't built here (no signing secrets on GitHub): it's built and notarized on a Mac with
 # macos/scripts/release.sh and attached to the release by hand afterwards; nothing here touches it.
+# So the release is made as a draft: the latest-release links (install.sh, update, the DMG) stay on
+# the previous release until the DMG is attached and the draft is published by hand.
 # Running it by hand (Actions > release > Run workflow) only builds, so the builds can be tried
 # without a tag.
 
@@ -112,4 +114,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >
           gh release create "$GITHUB_REF_NAME" dist/*
-          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --draft

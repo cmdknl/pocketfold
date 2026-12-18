@@ -112,14 +112,41 @@ case ":$PATH:" in
     ;;
 esac
 
-# A running service still runs the old file until it restarts.
+# A running service still runs the old file until it restarts. Only a service that runs the file
+# just replaced is restarted: one that runs another copy (the Mac app's, another folder's) isn't
+# ours to restart.
 label=io.github.cmdknl.pocketfold
+service_program() {
+  if [ "$os" = macos ]; then
+    for f in "$HOME/Library/LaunchAgents/$label.plist" \
+      "$HOME/Library/Application Support/pocketfold/$label.plist"; do
+      [ -f "$f" ] && plutil -extract ProgramArguments.0 raw -o - "$f" 2>/dev/null && return
+    done
+  else
+    systemctl --user show pocketfold -p ExecStart --value 2>/dev/null |
+      sed -n 's/^{ path=\(.*\) ; argv\[\]=.*/\1/p' | head -n 1
+  fi
+}
 if [ "$os" = macos ] && launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1; then
-  launchctl kickstart -k "gui/$(id -u)/$label" && say "✓ Restarted the service, so it runs the new version."
+  running=true
 elif [ "$os" = linux ] && systemctl --user is-active --quiet pocketfold 2>/dev/null; then
-  systemctl --user restart pocketfold && say "✓ Restarted the service, so it runs the new version."
+  running=true
+else
+  running=false
+fi
+if $running; then
+  program=$(service_program) || program=
+  if [ -n "$program" ] && [ "$program" -ef "$bin_dir/pocketfold" ]; then
+    if [ "$os" = macos ]; then
+      launchctl kickstart -k "gui/$(id -u)/$label"
+    else
+      systemctl --user restart pocketfold
+    fi && say "✓ Restarted the service, so it runs the new version."
+  else
+    say "A service runs another copy of pocketfold (${program:-unknown}); it was left alone."
+  fi
 elif [ -n "$old" ] && curl -fsS -o /dev/null http://127.0.0.1:8742/healthz 2>/dev/null; then
-  say "The backend you started yourself still runs the old version: stop it and start it again."
+  say "A backend you started yourself answers on 127.0.0.1:8742. If it's this copy, stop it and start it again so it runs the new version."
 fi
 [ -z "$old" ] && say "" && say "Next: pocketfold setup"
 exit 0

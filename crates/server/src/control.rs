@@ -476,13 +476,21 @@ pub fn service_reads(config_path: &Path) -> bool {
     let Some(home) = setup::home() else {
         return false;
     };
-    let same = |a: &Path, b: &Path| {
-        a == b || matches!((a.canonicalize(), b.canonicalize()), (Ok(x), Ok(y)) if x == y)
-    };
     setup::installed_service_file(&home)
         .and_then(|f| std::fs::read_to_string(f).ok())
         .and_then(|text| service_config(&text))
-        .is_some_and(|c| same(&c, config_path))
+        .is_some_and(|c| same_file(&c, config_path))
+}
+
+/// The program the installed service runs; `None` without a service.
+pub fn installed_service_program() -> Option<PathBuf> {
+    let file = setup::installed_service_file(&setup::home()?)?;
+    service_program(&std::fs::read_to_string(file).ok()?)
+}
+
+/// Whether two paths name the same file (also through a link, such as Homebrew's).
+pub fn same_file(a: &Path, b: &Path) -> bool {
+    a == b || matches!((a.canonicalize(), b.canonicalize()), (Ok(x), Ok(y)) if x == y)
 }
 
 /// The program listening on `port` on this computer, if it's this user's.
@@ -870,6 +878,23 @@ mod tests {
         }
         assert_eq!(service_program("nothing here"), None);
         assert_eq!(service_config("nothing here"), None);
+    }
+
+    #[test]
+    fn same_file_through_a_link() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (a, b, link) = (
+            dir.path().join("a"),
+            dir.path().join("b"),
+            dir.path().join("link"),
+        );
+        std::fs::write(&a, "").expect("write");
+        std::fs::write(&b, "").expect("write");
+        std::os::unix::fs::symlink(&a, &link).expect("symlink");
+        assert!(same_file(&a, &a));
+        assert!(same_file(&link, &a));
+        assert!(!same_file(&a, &b));
+        assert!(!same_file(&dir.path().join("missing"), &a));
     }
 
     #[test]

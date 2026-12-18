@@ -214,16 +214,26 @@ fn update(io: &mut Io, config_path: &Path) -> io::Result<()> {
         "✓ Updated {}: {current} → {latest}",
         exe.display()
     ))?;
-    restart(io, config_path, current, latest)
+    restart(io, config_path, &exe, current, latest)
 }
 
-/// Gets the new version running: restarts the service, or says what to do.
-fn restart(io: &mut Io, config_path: &Path, old: &str, new: &str) -> io::Result<()> {
+/// Gets the new version running: restarts the service when it runs this file (`exe`), or says
+/// what to do. A service that runs another copy (the Mac app's, another folder's) is left alone.
+fn restart(io: &mut Io, config_path: &Path, exe: &Path, old: &str, new: &str) -> io::Result<()> {
     let listen = std::fs::read_to_string(config_path)
         .ok()
         .and_then(|t| toml::from_str::<Config>(&t).ok())
         .map_or_else(crate::default_listen, |c| c.listen);
-    if setup::service_running() {
+    let service = crate::control::installed_service_program();
+    if let Some(other) = service
+        .as_deref()
+        .filter(|p| !crate::control::same_file(p, exe))
+    {
+        io.say(&format!(
+            "The service runs another copy ({}), so it was left alone.",
+            other.display()
+        ))?;
+    } else if service.is_some() && setup::service_running() {
         io.say("  Restarting the service …")?;
         io.out.flush()?;
         if setup::restart_service(io)? {

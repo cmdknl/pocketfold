@@ -8,13 +8,16 @@ Status: **built**, 0.3.0. The repository is public, so the releases download wit
   `install.sh` (POSIX `sh`) picks the file for the system (Linux or macOS, x86_64 or arm64), finds
   the newest release through the redirect of `releases/latest`, downloads the file and
   `SHA256SUMS`, checks one against the other, and puts `pocketfold` in `~/.local/bin` (moved over
-  the old one, so a running backend keeps its file). It restarts a running service, says when
-  `~/.local/bin` isn't on `PATH`, and ends with `pocketfold setup` on a first install. Options
-  after `sh -s --`: `--dry-run`, `--version vX.Y.Z`.
+  the old one, so a running backend keeps its file). It restarts the service only when the
+  service runs the file it just replaced; a service that runs another copy (the Mac app's, another
+  folder's) is left alone. It says when `~/.local/bin` isn't on `PATH`, and ends with
+  `pocketfold setup` on a first install. Options after `sh -s --`: `--dry-run`, `--version vX.Y.Z`.
 - **Update:** `pocketfold update` does the same from inside the program, then restarts the
-  service and waits for the backend to answer. Pasting the install line again also updates.
+  service (again only when it runs this copy) and waits for the backend to answer. Pasting the
+  install line again also updates.
 - **The Mac app:** `https://github.com/cmdknl/pocketfold/releases/latest/download/PocketFold.dmg`.
-  That link follows the newest release, so the DMG has to be attached to every release.
+  That link follows the newest release. The workflow makes each release as a draft; it's published
+  by hand once the DMG (built and notarized on a Mac) is attached.
 - **Packages:** `packaging/render.sh vX.Y.Z` fills in a Homebrew formula and a PKGBUILD with the
   release's download URLs and checksums. Neither a tap nor an AUR package exists yet.
 

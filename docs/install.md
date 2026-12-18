@@ -467,16 +467,18 @@ Then do by hand what setup does:
 
 1. Bump `version` in every `crates/*/Cargo.toml`, run `cargo update --workspace --offline`,
    commit, and push a matching tag: `git tag v0.1.0 && git push origin v0.1.0`. The `release`
-   workflow tests, builds the four binaries, and publishes a GitHub release with them and
+   workflow tests, builds the four binaries, and makes a **draft** release with them and
    `SHA256SUMS`. Actions > release > Run workflow builds without releasing, to try the builds.
-2. `packaging/render.sh v0.1.0` fills in the Homebrew formula and the PKGBUILD in `packaging/out/`,
-   with the release's download URLs and checksums.
-3. Copy `pocketfold.rb` to `Formula/` in a tap repository (`cmdknl/homebrew-pocketfold` makes it
+2. The Mac app isn't built by the workflow: no signing secrets live on GitHub. Build and notarize
+   it on a Mac with `macos/scripts/release.sh`, attach it to the draft
+   (`gh release upload v0.1.0 PocketFold.dmg`), and publish the draft
+   (`gh release edit v0.1.0 --draft=false`). The workflow never makes or replaces that file. Until
+   the draft is published, the install line, `pocketfold update` and
+   `releases/latest/download/PocketFold.dmg` all stay on the previous release, so the DMG link
+   never points at a release without one.
+3. `packaging/render.sh v0.1.0` (after publishing: a draft's files can't be downloaded) fills in
+   the Homebrew formula and the PKGBUILD in `packaging/out/`, with the release's download URLs and
+   checksums.
+4. Copy `pocketfold.rb` to `Formula/` in a tap repository (`cmdknl/homebrew-pocketfold` makes it
    `brew install cmdknl/pocketfold/pocketfold`) and push. Commit the PKGBUILD to an AUR
    repository (`pocketfold-bin`), or hand it to Arch users.
-4. The Mac app isn't built by the workflow: no signing secrets live on GitHub. Build and notarize
-   it on a Mac with `macos/scripts/release.sh`, then attach `PocketFold.dmg` to the release by hand
-   (`gh release upload v0.1.0 PocketFold.dmg`), right after the workflow has published it. The
-   workflow never makes or replaces that file. The download link
-   `releases/latest/download/PocketFold.dmg` only looks at the newest release, so every release
-   needs the DMG; until it's attached, the link gives "not found".
