@@ -844,7 +844,9 @@ Decided 2026-12-18; no compatibility with the earlier names.
 
 - Product name (App Store and home screen): Pocket Fold. Inside the app "Pocket" stays the short
   form in sentences, so screen texts don't change for the name.
-- Display name: Pocket Fold
+- Display name: Pocket Fold. Name in the App Store: Pocket Fold Remote.
+- Version: the phone app is 1.0 from its first TestFlight build (2026-12-18) and follows the
+  store from there; the backend and Pocket for Mac keep their own 0.3.x numbers.
 - Bundle ID: `io.github.cmdknl.pocketfold` (tests `io.github.cmdknl.pocketfold.tests`); Pocket for
   Mac: `io.github.cmdknl.pocketfold.mac`
 - Xcode project, targets, scheme and module: `PocketFold`, `PocketFoldTests`
