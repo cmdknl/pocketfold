@@ -86,7 +86,7 @@ doesn't connect" screen without a real error (`notFound`, `noAnswer`, `refused`,
 
 ## TestFlight
 
-Versions are 1.0 (build 9): the phone app has its own version for the store, apart from the backend and Pocket for Mac (0.3.x); raise `CURRENT_PROJECT_VERSION` for every upload. `Info.plist` sets
+Versions are 1.0 (build 10): the phone app has its own version for the store, apart from the backend and Pocket for Mac (0.3.x); raise `CURRENT_PROJECT_VERSION` for every upload. `Info.plist` sets
 `ITSAppUsesNonExemptEncryption = NO` (standard HTTPS only), and `PrivacyInfo.xcprivacy` declares
 the one required-reason API, UserDefaults (CA92.1), with no tracking and no collected data. Archive
 with Product ▸ Archive (or `xcodebuild archive -configuration Release -destination
