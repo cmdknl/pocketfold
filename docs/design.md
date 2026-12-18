@@ -764,24 +764,33 @@ Tailscale. "Use local demo" stays Debug-only; this demo is in every build.
 
 **What it shows.** Data written for the demo in the backend's API shapes (the tests decode it with
 the app's own types), not captured: the backend's `--demo` is too thin to show what Pocket is for.
-Invented, in UTC, and obviously a demo. The made-up computer is DEMO, with one project,
-`garden-notes` (an app for gardeners):
+Invented, in UTC, and obviously a demo. Two made-up computers, `macbook` and `linuxbox`, so rows
+show a computer name as with several real ones. Six projects with their own badge letters and
+colours: `garden-notes`, `tide-log`, `coin-jar`, `quiet` on macbook; `bus-times`, `sums` and a
+second `tide-log` on linuxbox. Thirteen sessions, ages from now to three weeks: one waiting, two
+working, ten ready.
 
-- "Add watering reminders": waiting on a Bash prompt, `git push origin watering-reminders` (options
-  "1. Yes", "2. Yes, and don't ask again for git push commands", "3. No, and tell Claude what to do
-  differently (esc)").
-- "Fix photo upload on Android": working, accept edits.
-- "Plant care page layout": ready, with a chat that fills a screen: two questions, Claude's
-  answers, and Read, Grep, two Edits and a Bash run (`npm test -- plant-care`, "Tests: 14 passed,
-  14 total", with its full output).
-- A quest underway, "Seed swap listings": STRATEGIST (ready), BUILDER (working, in the worktree
-  `seed-swap`), REVIEWER not started; leader's line "builder on the listing form".
-- A week of history, made relative to now when the demo starts (`API/DemoHistory.swift`): today's
-  working and waiting times per session, the counts that follow from them, a week of busy hours,
-  records and the phone's counts, so Party, Tower and Timeline show today.
+- "Add watering reminders" (garden-notes, macbook): waiting on a Bash prompt, `git push origin
+  watering-reminders` (options "1. Yes", "2. Yes, and don't ask again for git push commands",
+  "3. No, and tell Claude what to do differently (esc)").
+- "Plant care page layout" (garden-notes, macbook): ready, with a chat that fills a screen: two
+  questions, Claude's answers, and Read, Grep, two Edits and a Bash run (`npm test --
+  plant-care`, "Tests: 14 passed, 14 total", with its full output).
+- A quest underway, "Seed swap listings" (garden-notes, macbook): STRATEGIST (ready) and BUILDER
+  (working, in the worktree `seed-swap`); leader's line "builder on the listing form".
+- "Live arrival times from the city feed" (bus-times, linuxbox): working.
+- Ready, each with a short chat: "Fix photo upload on Android", "Fix time zone offset in tide
+  charts", "Round-up savings rule", "Sync the do-not-disturb schedule" (macbook); "Export monthly
+  report as CSV", "Cache stop data for offline use", "Moon phase on the tide chart", "Upgrade to
+  Postgres 17" (linuxbox).
+- A week of history per computer, made relative to now when the demo starts
+  (`API/DemoHistory.swift`): today's working and waiting times per session, the counts that follow
+  from them, a week of busy hours, records and the phone's counts, so Party, Tower and Timeline
+  show today on both computers.
 
-The sessions, chats, prompt and quest are bundled JSON (`ios/PocketFold/Resources/Demo`); the
-history and the "minutes ago" are made in code, so they never look old.
+The sessions, chats, prompt and quest are bundled JSON (`ios/PocketFold/Resources/Demo`,
+`demo-<computer>-…` and `demo-messages-<session>`); the history and the "minutes ago" are made in
+code, so they never look old.
 
 **What you can do in it,** all in memory:
 
@@ -789,8 +798,8 @@ history and the "minutes ago" are made in code, so they never look old.
   "Pushed. The branch is ready for a pull request."
 - Send a message: it shows, and Claude replies "In the demo Claude doesn't answer. On your own
   computer it would carry on here." A quest member takes one only "directly", as on a computer.
-- Start a session in `garden-notes` (it opens "Plant care page layout", as the backend's demo
-  answers with a session that is there).
+- Start a session in a project (it opens that project's newest session on that computer, as the
+  backend's demo answers with a session that is there).
 - Pick a photo: under it, "Photos aren't sent in the demo."
 - Open the Bash result's full output.
 
@@ -803,12 +812,13 @@ under "About ten minutes, with your computer in front of you.":
 
 - The header shows `DEMO`, inverted (`fg` fill, `bg` text), where `LINK` would be, with no link
   square. Never `LINK`, `OFFLINE` or an address. VoiceOver: "Demo, not connected to a computer".
-- The top of Home: a box tagged DEMO, "Made-up sessions on a made-up computer. Nothing is sent
+- The top of Home: a box tagged DEMO, "Made-up sessions on two made-up computers. Nothing is sent
   anywhere." and "END DEMO ▸".
-- Settings ▸ Computers: one row, "DEMO · not a real computer", with END DEMO only. No rename, no
-  forget, and no "+ Add computer" while the demo runs. The header's list says "not a real
-  computer".
-- END DEMO goes back to Welcome. So does quitting the app: nothing is stored.
+- Settings ▸ Computers: a row per demo computer, its name and under it "DEMO · not a real
+  computer", with END DEMO only (it ends the whole demo). No rename, no forget, and no "+ Add
+  computer" while the demo runs. The header's list says "not a real computer".
+- END DEMO goes back to Welcome, both computers together. So does quitting the app: nothing is
+  stored.
 - A pairing link during the demo: "Add mybox?", the host, then "This ends the demo." above the
   usual "Only add a computer you know: a link can come from anywhere." ADD ends the demo and adds
   the real computer.
@@ -817,18 +827,19 @@ under "About ten minutes, with your computer in front of you.":
 
 - Store anything: the demo computer never goes into the stored list, and a new launch starts at
   Welcome (`storesNothing`).
-- Touch the network: its client's only way out is a `URLProtocol` that answers every route from
-  memory, a path that doesn't exist with 404; its live stream is never opened; its host,
-  `demo.invalid`, would not resolve anyway (`touchesNoNetwork`).
-- Sit next to real computers: not offered once one is added, and adding one ends it
-  (`neverSitsNextToARealComputer`).
+- Touch the network: each demo client's only way out is a `URLProtocol` that answers every route
+  from memory, a path or demo host that doesn't exist with 404; no live stream is opened; the
+  hosts, `macbook.demo.invalid` and `linuxbox.demo.invalid`, would not resolve anyway
+  (`touchesNoNetwork`).
+- Sit next to real computers: not offered once one is added, and adding one ends the demo, both
+  computers (`neverSitsNextToARealComputer`).
 - Look connected: `DEMO`, never `LINK`; no filled link square (`neverLooksConnected`).
 - Hold anything real: the bundled files are checked for paths, host names, time zones and
   addresses (`theBundledDataIsInvented`); the data decodes with the app's types and the history is
   today's, in UTC (`theDataFitsTheAPI`).
 
-**Built.** `API/Demo.swift`: `DemoBackend` (the demo computer in memory, with the backend's routes,
-codes and events) and `DemoURLProtocol`; `API/DemoHistory.swift`: the stats. `HostModel` runs a demo computer without a stream, from the demo
+**Built.** `API/Demo.swift`: `DemoBackend` (one per demo computer, in memory, with the backend's
+routes, codes and events) and `DemoURLProtocol`, which picks the backend by host; `API/DemoHistory.swift`: the stats. `HostModel` runs a demo computer without a stream, from the demo
 backend's events, with the link state `.demo`. `AppModel.startDemo()` and `endDemo()`.
 `Views/DemoViews.swift`: the Home box and the badge. Release and Debug are both walked through by
 the UI tests (`PocketFoldUITests`, scheme `PocketFoldUI`, which tests Release by default).
