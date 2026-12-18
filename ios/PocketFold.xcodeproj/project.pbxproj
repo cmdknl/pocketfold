@@ -14,11 +14,19 @@
 			remoteGlobalIDString = A10000000000000000000101;
 			remoteInfo = PocketFold;
 		};
+		A10000000000000000000302 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000101;
+			remoteInfo = PocketFold;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		A10000000000000000000021 /* PocketFold.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PocketFold.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000022 /* PocketFoldTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PocketFoldTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000023 /* PocketFoldUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PocketFoldUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000041 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -31,6 +39,11 @@
 		A10000000000000000000032 /* PocketFoldTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = PocketFoldTests;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000033 /* PocketFoldUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PocketFoldUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -50,6 +63,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000000222 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -58,6 +78,7 @@
 			children = (
 				A10000000000000000000031 /* PocketFold */,
 				A10000000000000000000032 /* PocketFoldTests */,
+				A10000000000000000000033 /* PocketFoldUITests */,
 				A10000000000000000000012 /* Products */,
 				A10000000000000000000041 /* Signing.xcconfig */,
 			);
@@ -68,6 +89,7 @@
 			children = (
 				A10000000000000000000021 /* PocketFold.app */,
 				A10000000000000000000022 /* PocketFoldTests.xctest */,
+				A10000000000000000000023 /* PocketFoldUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -116,6 +138,27 @@
 			productReference = A10000000000000000000022 /* PocketFoldTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		A10000000000000000000103 /* PocketFoldUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000404 /* Build configuration list for PBXNativeTarget "PocketFoldUITests" */;
+			buildPhases = (
+				A10000000000000000000221 /* Sources */,
+				A10000000000000000000222 /* Frameworks */,
+				A10000000000000000000223 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000000000000000000312 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000033 /* PocketFoldUITests */,
+			);
+			name = PocketFoldUITests;
+			productName = PocketFoldUITests;
+			productReference = A10000000000000000000023 /* PocketFoldUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -130,6 +173,10 @@
 						CreatedOnToolsVersion = 27.2;
 					};
 					A10000000000000000000102 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = A10000000000000000000101;
+					};
+					A10000000000000000000103 = {
 						CreatedOnToolsVersion = 27.2;
 						TestTargetID = A10000000000000000000101;
 					};
@@ -151,6 +198,7 @@
 			targets = (
 				A10000000000000000000101 /* PocketFold */,
 				A10000000000000000000102 /* PocketFoldTests */,
+				A10000000000000000000103 /* PocketFoldUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -164,6 +212,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A10000000000000000000213 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000223 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -187,6 +242,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000000221 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -194,6 +256,11 @@
 			isa = PBXTargetDependency;
 			target = A10000000000000000000101 /* PocketFold */;
 			targetProxy = A10000000000000000000301 /* PBXContainerItemProxy */;
+		};
+		A10000000000000000000312 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000101 /* PocketFold */;
+			targetProxy = A10000000000000000000302 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -384,6 +451,34 @@
 			};
 			name = Release;
 		};
+		A10000000000000000000441 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.cmdknl.pocketfold.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PocketFold;
+			};
+			name = Debug;
+		};
+		A10000000000000000000442 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.cmdknl.pocketfold.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PocketFold;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -410,6 +505,15 @@
 			buildConfigurations = (
 				A10000000000000000000431 /* Debug */,
 				A10000000000000000000432 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000404 /* Build configuration list for PBXNativeTarget "PocketFoldUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000441 /* Debug */,
+				A10000000000000000000442 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

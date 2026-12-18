@@ -1,0 +1,184 @@
+import XCTest
+
+/// Drives the built-in demo the way App Review would, in whichever configuration the scheme builds
+/// (PocketFoldUI tests Release by default). Screenshots go to the folder in `SHOTS_DIR` when set
+/// (`TEST_RUNNER_SHOTS_DIR=… xcodebuild test …`), and to the test result either way. Needs a
+/// simulator where the app has no computer added.
+@MainActor
+final class DemoUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+    }
+
+    /// Welcome, the demo's Home, answering, sending, a photo, a pairing link, Settings ▸
+    /// Computers, END DEMO, and that quitting forgets it.
+    func testDemoWalkthrough() throws {
+        app.launch()
+        let tryDemo = app.buttons["No computer at hand? Try the demo ▸"]
+        XCTAssertTrue(tryDemo.waitForExistence(timeout: 10), "Welcome shows the demo line")
+        tryDemo.scrollIntoView(in: app)
+        shot("01-welcome")
+
+        tryDemo.tap()
+        XCTAssertTrue(text("Made-up sessions on a made-up computer. Nothing is sent anywhere.").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Demo, not connected to a computer"].exists, "the header says DEMO")
+        XCTAssertFalse(app.staticTexts["LINK"].exists)
+        shot("02-demo-home")
+
+        // Answering the waiting prompt.
+        let answerNext = app.buttons.containing(label: "Answer next").firstMatch
+        XCTAssertTrue(answerNext.waitForExistence(timeout: 10))
+        answerNext.tap()
+        let yes = app.buttons.containing(label: "1. Yes").firstMatch
+        XCTAssertTrue(yes.waitForExistence(timeout: 10))
+        shot("03-answer")
+        yes.tap()
+        app.buttons["Send answer"].tap()
+        XCTAssertTrue(answerNext.waitForNonExistence(timeout: 10), "nothing waits after the answer")
+        shot("04-answered")
+
+        // Sending a message.
+        openSession("STRATEGIST")
+        let field = app.textViews["Message"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Hello from the demo")
+        app.buttons["Send"].tap()
+        XCTAssertTrue(text("In the demo Claude doesn't answer. On your own computer it would carry on here.")
+            .waitForExistence(timeout: 10))
+        shot("05-sent")
+
+        // A photo: picked, then refused.
+        if pickAPhoto() {
+            XCTAssertTrue(text("Photos aren't sent in the demo.").waitForExistence(timeout: 10))
+            shot("06-photo")
+            app.buttons["Remove image"].firstMatch.tapIfThere()
+        }
+        app.buttons["Back"].firstMatch.tap()
+
+        // A pairing link while the demo runs: asked first, and it says what adding does.
+        // Through the system, as from the Camera or Safari: the running app takes it.
+        XCUIDevice.shared.system.open(URL(string: "pocketfold://add?host=mybox.tail1234.ts.net")!)
+        // The system may ask "Open in "Pocket Fold"?" first, as for any link.
+        let open = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"]
+        if open.waitForExistence(timeout: 3) { open.tap() }
+        XCTAssertTrue(text("This ends the demo.").waitForExistence(timeout: 10))
+        shot("07-link")
+        app.buttons["CANCEL"].firstMatch.tap()
+
+        // Settings ▸ Computers: the demo row and END DEMO, and no + Add computer.
+        app.buttons["Settings"].firstMatch.tap()
+        let row = text("DEMO · not a real computer")
+        for _ in 0..<6 where !row.isHittable { app.swipeUp() }
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["+ Add computer"].exists)
+        shot("08-computers")
+        app.buttons["END DEMO"].firstMatch.tap()
+        XCTAssertTrue(tryDemo.waitForExistence(timeout: 10), "END DEMO goes back to Welcome")
+        shot("09-ended")
+
+        // Quit during a demo and open again: it is gone.
+        tryDemo.tap()
+        XCTAssertTrue(text("Made-up sessions on a made-up computer. Nothing is sent anywhere.").waitForExistence(timeout: 10))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(tryDemo.waitForExistence(timeout: 10), "a new launch starts at Welcome")
+        XCTAssertFalse(text("Made-up sessions on a made-up computer. Nothing is sent anywhere.").exists)
+        shot("10-reopened")
+    }
+
+    /// Five or six screens for the App Store, from the demo. Run with the simulator in dark mode
+    /// and a clean status bar.
+    func testAppStoreScreens() throws {
+        let pad = UIDevice.current.userInterfaceIdiom == .pad
+        app.launch()
+        let tryDemo = app.buttons["No computer at hand? Try the demo ▸"]
+        XCTAssertTrue(tryDemo.waitForExistence(timeout: 10))
+        shot("store-6-welcome")
+        tryDemo.tap()
+        XCTAssertTrue(app.buttons.containing(label: "Answer next").firstMatch.waitForExistence(timeout: 10))
+        if pad { openSession("STRATEGIST") }
+        shot("store-1-home")
+
+        app.buttons.containing(label: "Answer next").firstMatch.tap()
+        XCTAssertTrue(app.buttons.containing(label: "1. Yes").firstMatch.waitForExistence(timeout: 10))
+        app.buttons.containing(label: "1. Yes").firstMatch.tap()
+        shot("store-2-answer")
+        app.buttons["Back"].firstMatch.tap()
+
+        if !pad { openSession("STRATEGIST") }
+        XCTAssertTrue(text("All tests pass.").waitForExistence(timeout: 10))
+        shot("store-3-chat")
+        if !pad { app.buttons["Back"].firstMatch.tap() }
+
+        // The overviews: Party on the phone; Party, Tower and Timeline on the iPad.
+        let toggle = pad ? app.buttons["View"].firstMatch : app.switches["Overview"].firstMatch
+        let overview = toggle.exists ? toggle : app.otherElements["Overview"].firstMatch
+        XCTAssertTrue(overview.waitForExistence(timeout: 5))
+        overview.tap()
+        sleep(2)
+        shot("store-4-overview")
+        if pad {
+            overview.tap()
+            sleep(2)
+            shot("store-5-overview")
+        }
+    }
+
+    // MARK: - Helpers
+
+    private func text(_ label: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
+    private func openSession(_ title: String) {
+        let row = app.buttons.containing(label: title).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.tap()
+    }
+
+    /// Opens the photo picker and picks the first photo. False when the picker can't be driven here.
+    private func pickAPhoto() -> Bool {
+        let add = app.buttons["Add image"].firstMatch
+        guard add.waitForExistence(timeout: 5) else { return false }
+        add.tap()
+        let photos = app.buttons["Photos"].firstMatch
+        guard photos.waitForExistence(timeout: 5) else { return false }
+        photos.tap()
+        let photo = app.images.firstMatch
+        guard photo.waitForExistence(timeout: 10) else { return false }
+        photo.tap()
+        let done = app.buttons["Add"].exists ? app.buttons["Add"] : app.buttons["Done"]
+        done.firstMatch.tapIfThere()
+        return true
+    }
+
+    private func shot(_ name: String) {
+        let screenshot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        if let dir = ProcessInfo.processInfo.environment["SHOTS_DIR"] {
+            let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name).png")
+            try? screenshot.pngRepresentation.write(to: url)
+        }
+    }
+}
+
+private extension XCUIElementQuery {
+    func containing(label: String) -> XCUIElementQuery {
+        matching(NSPredicate(format: "label CONTAINS %@", label))
+    }
+}
+
+private extension XCUIElement {
+    func tapIfThere() { if exists && isHittable { tap() } }
+
+    func scrollIntoView(in app: XCUIApplication) {
+        for _ in 0..<4 where !isHittable { app.swipeUp() }
+    }
+}
