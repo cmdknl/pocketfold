@@ -64,9 +64,4 @@ your sessions you would not want others to read.
 Please do not report a security problem in a public issue. Use "Report a vulnerability" under the
 repository's Security tab, which reaches the maintainers privately.
 
-## Tips
-
-Pocket Fold is free and stays free. If you enjoy it, the phone app has "Feed the sheep" at the
-bottom of Settings.
-
 See also: [Privacy](PRIVACY.md).

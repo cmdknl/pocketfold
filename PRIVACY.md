@@ -49,9 +49,8 @@ Pocket Fold relies on services you already use. Each has its own privacy policy.
 
 - **Tailscale** carries the connection between your devices. Pocket Fold sees which Tailscale login
   a request comes from, to check it against the logins you allowed. It does not send that anywhere.
-- **Apple** delivers the phone app. If you leave a tip, Apple handles the payment; we see that a tip
-  was given, not who gave it, and no payment details. If you agreed on your device to share
-  analytics with app developers, Apple may show us anonymous crash and usage numbers.
+- **Apple** delivers the phone app. If you agreed on your device to share analytics with app
+  developers, Apple may show us anonymous crash and usage numbers.
 - **GitHub** hosts the downloads. The install line, the Mac download and `pocketfold update` fetch
   files from GitHub, which sees those requests like any download.
 - **Claude Code and herdr** run on your computer under your own accounts. Pocket Fold only shows
