@@ -79,8 +79,12 @@ enum HostStore {
     }
 
     /// `-host 127.0.0.1:8743` on the command line, from the argument domain only, so it never
-    /// counts as a stored host.
+    /// counts as a stored host. Debug builds only: a Release build reads no launch arguments.
     static var launchOverride: String? {
+        #if DEBUG
         UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)[legacyKey] as? String
+        #else
+        nil
+        #endif
     }
 }
