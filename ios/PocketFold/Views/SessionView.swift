@@ -18,6 +18,9 @@ struct SessionView: View {
     @State private var talkDirectly = false
     @State private var confirmTalk = false
     @State private var sendingBrief = false
+    /// The chat follows its newest message while the reader is at the bottom.
+    @State private var follow = ChatFollow()
+    @State private var position = ScrollPosition(edge: .bottom)
 
     init(agentID: String) {
         _model = State(initialValue: SessionModel(agentID: agentID))
@@ -59,6 +62,7 @@ struct SessionView: View {
         }
         .onChange(of: app.contentEpoch) {
             model.clear()
+            follow = ChatFollow()
             Task { if let client { await model.loadLatest(client) } }
         }
         .onChange(of: phase) { _, phase in
@@ -145,7 +149,18 @@ struct SessionView: View {
                 .readableColumn()
             }
             .defaultScrollAnchor(.bottom)
-            .defaultScrollAnchor(.bottom, for: .sizeChanges)
+            .scrollPosition($position)
+            // A new message, yours or a reply, or the keyboard coming up: a reader at the bottom
+            // stays at the newest message; one who scrolled up to read is left where they are.
+            .onScrollGeometryChange(for: ChatFollow.Geometry.self) { g in
+                ChatFollow.Geometry(contentHeight: g.contentSize.height,
+                                    containerHeight: g.containerSize.height,
+                                    offset: g.contentOffset.y,
+                                    insetTop: g.contentInsets.top,
+                                    insetBottom: g.contentInsets.bottom)
+            } action: { old, new in
+                if follow.update(from: old, to: new) { position.scrollTo(edge: .bottom) }
+            }
             .scrollDismissesKeyboard(.interactively)
         }
     }
