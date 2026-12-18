@@ -85,6 +85,8 @@ final class APIClient: Sendable {
         c.requestCachePolicy = .reloadIgnoringLocalCacheData
         c.timeoutIntervalForRequest = 15
         c.waitsForConnectivity = false
+        // The demo's computer is answered inside the app (API/Demo.swift): nothing goes out.
+        if config.isDemo { c.protocolClasses = [DemoURLProtocol.self] }
         session = URLSession(configuration: c)
     }
 

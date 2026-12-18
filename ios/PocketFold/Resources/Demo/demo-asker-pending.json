@@ -1,0 +1,1 @@
+{"fingerprint":"demo-prompt","screen":"Bash command\n│ cargo build\nDo you want to proceed?","options":[{"number":1,"label":"Yes"},{"number":2,"label":"Yes, and don't ask again"},{"number":3,"label":"No"}],"kind":"permission","tool":"Bash","subject":"cargo build"}
