@@ -19,6 +19,8 @@ struct SetupView: View {
     @State private var openNeed: NeedsRow?
     /// The screen goes on below what shows: "▼ scroll for more" over its bottom edge.
     @State private var moreBelow = false
+    /// The screen is longer than the space it has: the hint's strip is there (see `hintStrip`).
+    @State private var overflows = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(addingComputer: Bool) {
@@ -41,13 +43,11 @@ struct SetupView: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollDismissesKeyboard(.interactively)
-                .onScrollGeometryChange(for: Bool.self) { g in
-                    g.visibleRect.maxY < g.contentSize.height - 8
-                } action: { _, more in
-                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { moreBelow = more }
-                }
-                .overlay(alignment: .bottomTrailing) {
-                    if moreBelow { ScrollForMore().transition(.opacity) }
+                .onScrollGeometryChange(for: [Bool].self) { g in
+                    [g.visibleRect.maxY < g.contentSize.height - 8, g.contentSize.height > g.containerSize.height + 1]
+                } action: { _, now in
+                    overflows = now[1]
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { moreBelow = now[0] }
                 }
                 // An opened row on a short screen: scroll just enough to show its explanation.
                 .onChange(of: openNeed) { _, row in
@@ -63,6 +63,7 @@ struct SetupView: View {
                 }
                 #endif
             }
+            hintStrip
             bottom
                 .padding(.horizontal, 18)
                 .padding(.top, 8)
@@ -77,6 +78,21 @@ struct SetupView: View {
     }
 
     // MARK: - Frame
+
+    /// "▼ scroll for more" in its own strip between the screen and the bottom row, so it never
+    /// covers anything. The strip is there only on a screen longer than the phone; the hint shows
+    /// in it while there is more below.
+    @ViewBuilder
+    private var hintStrip: some View {
+        if overflows {
+            HStack {
+                Spacer()
+                if moreBelow { ScrollForMore().transition(.opacity) }
+            }
+            .frame(height: 22)
+            .padding(.horizontal, 18)
+        }
+    }
 
     @ViewBuilder
     private var topBar: some View {

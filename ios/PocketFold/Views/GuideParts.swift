@@ -65,9 +65,9 @@ struct TabPicker: View {
     }
 }
 
-/// "▼ scroll for more", as on Pocket for Mac's folder list: over the bottom edge of a guide screen
-/// while it goes on below, gone at its end. On a small `bg` plate, so it reads over the text it
-/// covers. Not tappable and hidden from VoiceOver, which reads the whole screen anyway.
+/// "▼ scroll for more", as on Pocket for Mac's folder list: under a guide screen while it goes on
+/// below, gone at its end, in its own strip (`SetupView.hintStrip`) so it covers nothing. Not
+/// tappable and hidden from VoiceOver, which reads the whole screen anyway.
 struct ScrollForMore: View {
     @Environment(\.palette) private var p
 
@@ -76,12 +76,6 @@ struct ScrollForMore: View {
             .font(.dot(12))
             .tracking(0.6)
             .foregroundStyle(p.muted)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(p.bg, in: RoundedRectangle(cornerRadius: 4))
-            .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(p.rule, lineWidth: 1) }
-            .padding(.trailing, 18)
-            .padding(.bottom, 6)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
