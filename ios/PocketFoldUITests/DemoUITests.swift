@@ -47,9 +47,38 @@ final class DemoUITests: XCTestCase {
         field.tap()
         field.typeText("Hello from the demo")
         app.buttons["Send"].tap()
-        XCTAssertTrue(text("In the demo Claude doesn't answer. On your own computer it would carry on here.")
-            .waitForExistence(timeout: 10))
+        let reply = text("In the demo Claude doesn't answer. On your own computer it would carry on here.")
+        XCTAssertTrue(reply.waitForExistence(timeout: 10))
+        // At the bottom, with the keyboard up: the chat follows to the reply, above the composer.
+        XCTAssertTrue(waitUntil { reply.isHittable && reply.frame.maxY <= field.frame.minY + 1 },
+                      "the reply shows above the composer, not under it")
         shot("05-sent")
+
+        // Scrolled up to read: a new message comes in below and the view stays where it was.
+        // The keyboard stays up: the drag stays in the chat, clear of it.
+        field.typeText("Second hello")
+        func inView(_ e: XCUIElement) -> Bool { e.exists && e.isHittable && e.frame.maxY < field.frame.minY }
+        let chatTop = field.frame.minY * 0.3
+        for _ in 0..<12 where inView(reply) {
+            // Drag the chat down a little and slowly (no flick), as a reader would to see what
+            // came before, until the newest reply is out of view.
+            let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: field.frame.midX, dy: chatTop))
+            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 120)),
+                       withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        XCTAssertFalse(inView(reply), "scrolled up, past the newest reply")
+        // Something they are reading: the message just sent, or the one before it.
+        let reading = [text("Hello from the demo"), text("Nice. Does it still look right in landscape?")].first(where: inView)
+        XCTAssertNotNil(reading)
+        let readingAt = reading?.frame.minY ?? 0
+        app.buttons["Send"].tap()
+        sleep(2)  // The demo answers at once; give the chat a moment to lay it out.
+        XCTAssertFalse(inView(text("Second hello")), "the new message stays below a reader who scrolled up")
+        if let reading {
+            XCTAssertTrue(inView(reading), "what they were reading is still in view")
+            XCTAssertEqual(reading.frame.minY, readingAt, accuracy: 80, "and roughly where it was")
+        }
+        shot("05b-scrolled-up")
 
         // A photo: picked, then refused.
         if pickAPhoto() {
@@ -57,7 +86,7 @@ final class DemoUITests: XCTestCase {
             shot("06-photo")
             app.buttons["Remove image"].firstMatch.tapIfThere()
         }
-        app.buttons["Back"].firstMatch.tap()
+        app.buttons["Back"].firstMatch.tapIfThere()  // none on an iPad: the chat is the right column
 
         // A pairing link while the demo runs: asked first, and it says what adding does.
         // Through the system, as from the Camera or Safari: the running app takes it.
@@ -136,6 +165,8 @@ final class DemoUITests: XCTestCase {
                 sleep(2)
                 shot("store-\(n)-overview")
             }
+            // Back to MENU: the app remembers the view, and the next test starts from Home.
+            view.coordinate(withNormalizedOffset: CGVector(dx: 0.5 / 4, dy: 0.3)).tap()
         } else {
             app.buttons["Back"].firstMatch.tap()
             openSession("Plant care page layout")
@@ -147,6 +178,8 @@ final class DemoUITests: XCTestCase {
             overview.tap()
             sleep(2)
             shot("store-4-overview")
+            // Back to MENU: the app remembers the view, and the next test starts from Home.
+            overview.tap()
         }
     }
 
@@ -157,6 +190,16 @@ final class DemoUITests: XCTestCase {
 
     private func text(_ label: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
+    /// Polls a condition for up to `timeout` seconds.
+    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end {
+            if condition() { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        }
+        return condition()
     }
 
     private func openSession(_ title: String) {
