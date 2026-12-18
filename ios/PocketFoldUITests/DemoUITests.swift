@@ -41,7 +41,7 @@ final class DemoUITests: XCTestCase {
         shot("04-answered")
 
         // Sending a message.
-        openSession("STRATEGIST")
+        openSession("Plant care page layout")
         let field = app.textViews["Message"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
@@ -104,8 +104,13 @@ final class DemoUITests: XCTestCase {
         let answerNext = app.buttons.containing(label: "Answer next").firstMatch
         XCTAssertTrue(answerNext.waitForExistence(timeout: 10))
         if pad {
-            openSession("STRATEGIST")
-            XCTAssertTrue(text("All tests pass.").waitForExistence(timeout: 10))
+            openSession("Plant care page layout")
+            XCTAssertTrue(text("Yes: in landscape there's room for both columns again, so it switches back to the grid. Want me to add a test for that breakpoint?").waitForExistence(timeout: 10))
+        } else {
+            // Up a little, so the sessions show under the quest (the header still says DEMO).
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62))
+            from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.34)))
+            sleep(1)
         }
         shot("store-1-home")
 
@@ -127,8 +132,8 @@ final class DemoUITests: XCTestCase {
             }
         } else {
             app.buttons["Back"].firstMatch.tap()
-            openSession("STRATEGIST")
-            XCTAssertTrue(text("All tests pass.").waitForExistence(timeout: 10))
+            openSession("Plant care page layout")
+            XCTAssertTrue(text("Yes: in landscape there's room for both columns again, so it switches back to the grid. Want me to add a test for that breakpoint?").waitForExistence(timeout: 10))
             shot("store-3-chat")
             app.buttons["Back"].firstMatch.tap()
             let overview = element("Overview")
