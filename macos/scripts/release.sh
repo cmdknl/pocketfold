@@ -50,6 +50,12 @@ xcodebuild -project PocketFold.xcodeproj -scheme PocketFold -configuration Relea
     { tail -30 "$out/build.log"; fail "the build failed ($out/build.log)."; }
 ditto "$out/derived/Build/Products/Release/Pocket Fold.app" "$app"
 
+# One number for the release: the app's version (MARKETING_VERSION) is the backend's.
+app_version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
+backend_version=$("$app/Contents/MacOS/pocketfold" version | sed 's/^pocketfold //')
+[ "$app_version" = "$backend_version" ] ||
+    fail "the app is $app_version but its pocketfold is $backend_version; set MARKETING_VERSION to $backend_version."
+
 # No build paths in the download: the linker's debug map (the stabs that point the dSYM step at the
 # object files) holds the source folders, with the home folder and user name in them. strip -S
 # takes only that out; the symbols stay, so a crash log still names the functions. For file and

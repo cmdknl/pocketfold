@@ -77,10 +77,14 @@ scripts/release.sh pocket-notary
 
 It makes a clean Release build of what is committed and ends with a signed, notarized and stapled
 `build/release/PocketFold.dmg` and macOS's verdict on it. The file name has no version, because
-the phone's guide links to `releases/latest/download/PocketFold.dmg`; the version
-(`MARKETING_VERSION` in the project) is in the volume's name ("Pocket Fold 0.1"), the dSYM's name
-and the run's last lines, with the backend's version and the commit. Apple usually answers in minutes; the very first time took longer. If a run stops
-while it waits, `xcrun notarytool history --keychain-profile pocket-notary` shows what became of it.
+the phone's guide links to `releases/latest/download/PocketFold.dmg`; the version is in the
+volume's name ("Pocket Fold 0.3.0"), the dSYM's name and the run's last lines, with the commit.
+Apple usually answers in minutes; the very first time took longer. If a run stops while it waits,
+`xcrun notarytool history --keychain-profile pocket-notary` shows what became of it.
+
+The app and the backend move together, so a release carries one number: `MARKETING_VERSION` in
+the project is the `version` in `crates/server/Cargo.toml`. Change both in the same commit; the
+script stops when the app's version isn't what its `pocketfold version` says.
 
 The download carries no build paths (they hold the home folder and user name): the script strips
 the app's debug map before signing and stops if any file in the app still contains one. The
