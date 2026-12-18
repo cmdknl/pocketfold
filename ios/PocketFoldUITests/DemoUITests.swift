@@ -23,7 +23,7 @@ final class DemoUITests: XCTestCase {
         shot("01-welcome")
 
         tryDemo.tap()
-        XCTAssertTrue(text("Made-up sessions on a made-up computer. Nothing is sent anywhere.").waitForExistence(timeout: 10))
+        XCTAssertTrue(text("Made-up sessions on two made-up computers. Nothing is sent anywhere.").waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["Demo, not connected to a computer"].exists, "the header says DEMO")
         XCTAssertFalse(app.staticTexts["LINK"].exists)
         shot("02-demo-home")
@@ -82,11 +82,11 @@ final class DemoUITests: XCTestCase {
 
         // Quit during a demo and open again: it is gone.
         tryDemo.tap()
-        XCTAssertTrue(text("Made-up sessions on a made-up computer. Nothing is sent anywhere.").waitForExistence(timeout: 10))
+        XCTAssertTrue(text("Made-up sessions on two made-up computers. Nothing is sent anywhere.").waitForExistence(timeout: 10))
         app.terminate()
         app.launch()
         XCTAssertTrue(tryDemo.waitForExistence(timeout: 10), "a new launch starts at Welcome")
-        XCTAssertFalse(text("Made-up sessions on a made-up computer. Nothing is sent anywhere.").exists)
+        XCTAssertFalse(text("Made-up sessions on two made-up computers. Nothing is sent anywhere.").exists)
         shot("10-reopened")
     }
 
@@ -106,13 +106,19 @@ final class DemoUITests: XCTestCase {
         if pad {
             openSession("Plant care page layout")
             XCTAssertTrue(text("Yes: in landscape there's room for both columns again, so it switches back to the grid. Want me to add a test for that breakpoint?").waitForExistence(timeout: 10))
+            shot("store-1-home")
         } else {
-            // Up a little, so the sessions show under the quest (the header still says DEMO).
+            // From the very top: the counter box and the list under it.
+            sleep(1)
+            shot("store-1-home")
+            // Up a little, so more of the list shows (the header still says DEMO).
             let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62))
             from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.34)))
             sleep(1)
+            shot("store-1b-home-list")
+            app.swipeDown()
+            sleep(1)
         }
-        shot("store-1-home")
 
         answerNext.tap()
         let yes = app.buttons.containing(label: "1. Yes").firstMatch
