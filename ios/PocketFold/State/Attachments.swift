@@ -128,6 +128,7 @@ final class Attachments {
                 let reason: String = switch e.code {
                 case "payload_too_large", "http_413": "Over 10 MB."
                 case "bad_request": "The PC refused this image."
+                case DemoBackend.noPhotosCode: "Photos aren't sent in the demo."
                 case "upstream", "http_502": "Image uploads are off on \(client.config.shortName)."
                 default: e.explanation(host: client.config.host).title
                 }

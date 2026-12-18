@@ -226,6 +226,9 @@ struct SetupView: View {
             .font(.dot(14))
             .foregroundStyle(p.muted)
             .fixedSize(horizontal: false, vertical: true)
+            // The built-in demo (docs/design.md section 19), for App Review and the curious.
+            quietButton("No computer at hand? Try the demo ▸") { app.startDemo() }
+                .accessibilityHint("Shows Pocket with made-up sessions. Nothing is sent or stored.")
         }
     }
 

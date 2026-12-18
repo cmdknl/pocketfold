@@ -341,9 +341,11 @@ final class AppModel {
         }
     }
 
-    /// Adds a computer next to the others and starts it. Nothing is replaced.
+    /// Adds a computer next to the others and starts it. Nothing is replaced, except the demo,
+    /// which never sits next to a real computer.
     func add(_ config: ServerConfig, linkName: String? = nil) {
         guard !isAdded(config.host) else { return finishAdding() }
+        if isDemo { endDemo() }
         let host = HostModel(entry: HostEntry(config: config, linkName: linkName))
         host.entryChanged = { [weak self] in self?.save() }
         host.statsWanted = overviewVisible
@@ -389,8 +391,41 @@ final class AppModel {
         save()
     }
 
+    /// The demo computer is never stored.
     private func save() {
-        HostStore.save(hosts.map(\.entry), defaults)
+        HostStore.save(hosts.filter { !$0.config.isDemo }.map(\.entry), defaults)
+    }
+
+    // MARK: - The built-in demo (docs/design.md section 19)
+
+    /// The demo is running: its made-up computer is the only one.
+    var isDemo: Bool { hosts.contains { $0.config.isDemo } }
+
+    /// Welcome's "No computer at hand? Try the demo ▸": the demo computer, in memory only. Only
+    /// with no computer added.
+    func startDemo() {
+        guard hosts.isEmpty else { return }
+        DemoBackend.shared.reset()
+        let host = HostModel(entry: HostEntry(config: .demo, linkName: "DEMO"))
+        host.statsWanted = overviewVisible
+        hosts = [host]
+        addingHost = false
+        host.start()
+    }
+
+    /// END DEMO, or adding a real computer: the demo is forgotten and the app is as before it.
+    func endDemo() {
+        guard let demo = hosts.first(where: { $0.config.isDemo }) else { return }
+        demo.stop()
+        demo.statsWanted = false
+        hosts.removeAll { $0 === demo }
+        DemoBackend.shared.reset()
+        if hosts.isEmpty {
+            path = []
+            presentingNewQuest = false
+            showingSettings = false
+            showingLinks = false
+        }
     }
 
     /// Settings ▸ Computers ▸ + Add computer: the setup screen over the app, with CANCEL. The

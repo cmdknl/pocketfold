@@ -118,6 +118,8 @@ struct ComputersSection: View {
             }
             .padding(.vertical, 4)
             .doubleBorder()
+            // The demo never sits next to a real computer: END DEMO first.
+            if !app.isDemo {
             Button { app.addComputer() } label: {
                 Text("+ Add computer")
                     .font(.dot(15))
@@ -130,6 +132,7 @@ struct ComputersSection: View {
             }
             .buttonStyle(PressStyle())
             .padding(.top, 4)
+            }
         }
         .alert("Rename \(renaming?.name ?? "")", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField(renaming.map { HostModel.name(rename: nil, info: $0.info?.name ?? $0.entry.infoName, link: $0.entry.linkName, config: $0.config) } ?? "",
@@ -153,7 +156,23 @@ struct ComputersSection: View {
         }
     }
 
+    @ViewBuilder
     private func row(_ host: HostModel, isLast: Bool) -> some View {
+        if host.config.isDemo { demoRow } else { computerRow(host, isLast: isLast) }
+    }
+
+    /// The demo's made-up computer: no host, no rename or forget, only END DEMO.
+    private var demoRow: some View {
+        HStack(spacing: 10) {
+            Text("DEMO · not a real computer").font(.dot(16)).lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: 4)
+            smallButton("END DEMO") { app.endDemo() }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+
+    private func computerRow(_ host: HostModel, isLast: Bool) -> some View {
         HStack(alignment: .top, spacing: 10) {
             LinkSquare(on: host.link == .live).padding(.top, 6)
             VStack(alignment: .leading, spacing: 3) {

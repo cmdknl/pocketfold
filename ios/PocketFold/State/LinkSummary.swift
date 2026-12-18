@@ -7,14 +7,18 @@ struct LinkSummary: Equatable, Sendable {
     let live: Int
     let connecting: Int
     let total: Int
+    /// The built-in demo is running: the header says DEMO, never LINK.
+    let demo: Bool
 
     init(_ links: [HostModel.Link]) {
+        demo = links.contains(.demo)
         live = links.filter { $0 == .live }.count
         connecting = links.filter { $0 == .connecting }.count
         total = links.count
     }
 
     var label: String {
+        if demo { return "DEMO" }
         if live > 0 { return live == total ? "LINK" : "LINK \(live)/\(total)" }
         return connecting > 0 || total == 0 ? "…" : "OFFLINE"
     }
@@ -23,6 +27,7 @@ struct LinkSummary: Equatable, Sendable {
     var anyLive: Bool { live > 0 }
 
     var accessibilityText: String {
+        if demo { return "Demo, not connected to a computer" }
         if live > 0 { return live == total ? "Connected" : "\(live) of \(total) computers connected" }
         return connecting > 0 || total == 0 ? "Connecting" : "Offline"
     }
@@ -33,6 +38,7 @@ enum ComputerState {
     static func text(_ link: HostModel.Link, lastUpdated: Date?) -> String {
         switch link {
         case .live: return "LINK"
+        case .demo: return "not a real computer"
         case .connecting: return "connecting…"
         case .offline:
             guard let lastUpdated else { return "OFFLINE" }
@@ -53,7 +59,7 @@ struct Outage: Equatable {
 
     mutating func update(_ link: HostModel.Link, now: Date) {
         switch link {
-        case .live: since = nil
+        case .live, .demo: since = nil
         case .offline: if since == nil { since = now }
         case .connecting: break  // a reconnect attempt: still down until it opens
         }

@@ -50,6 +50,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     // One box per computer that is offline; the others keep updating.
                     ForEach(app.offlineHosts, id: \.config.host) { OfflineBanner(host: $0) }
+                    if app.isDemo { DemoBox() }
                     StatusPanel(sections: app.sections)
                         .padding(.bottom, 26)
                     // Quests sit above the groups; their members don't appear there again.
@@ -335,10 +336,15 @@ struct LinkIndicator: View {
         }
         Button { app.showingLinks = true } label: {
             HStack(spacing: 6) {
-                LinkSquare(on: summary.anyLive)
-                Text(text)
-                    .font(.dot(13, relativeTo: .caption))
-                    .lineLimit(1)
+                if summary.demo {
+                    // The demo: DEMO alone, never LINK or a computer's name.
+                    DemoBadge()
+                } else {
+                    LinkSquare(on: summary.anyLive)
+                    Text(text)
+                        .font(.dot(13, relativeTo: .caption))
+                        .lineLimit(1)
+                }
             }
             .foregroundStyle(p.muted)
             .frame(minHeight: 44)

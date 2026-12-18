@@ -9,6 +9,8 @@ import Observation
 final class HostModel {
     enum Link: Equatable {
         case connecting, live, offline
+        /// The built-in demo: answered inside the app, never connected (API/Demo.swift).
+        case demo
     }
 
     let config: ServerConfig
@@ -115,6 +117,7 @@ final class HostModel {
     }
 
     private func run() async {
+        if config.isDemo { return await runDemo() }
         var backoff: Double = 1
         while !Task.isCancelled {
             link = .connecting
@@ -156,6 +159,25 @@ final class HostModel {
             try? await Task.sleep(for: .seconds(remaining))
             guard !Task.isCancelled, let self else { return }
             self.unreachable = self.outage.isDown(now: .now)
+        }
+    }
+
+    /// The demo computer: no stream and no reconnects. The demo backend's events take the
+    /// stream's place, so the screens update as they would.
+    private func runDemo() async {
+        link = .demo
+        await refresh()
+        if info == nil { await loadInfo() }
+        for await event in DemoBackend.shared.events() {
+            if Task.isCancelled { break }
+            switch event {
+            case .statusChanged(let id, let status):
+                handle(.statusChanged(id: HostID.make(config.host, id), status: status))
+            case .messagesAppended(let id):
+                handle(.messagesAppended(id: HostID.make(config.host, id)))
+            case .agentsChanged: handle(.agentsChanged)
+            case .questsChanged: handle(.questsChanged)
+            }
         }
     }
 

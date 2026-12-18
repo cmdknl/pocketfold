@@ -67,7 +67,12 @@ struct PairingSheet: View {
 
     @ViewBuilder
     private func confirm(_ config: ServerConfig, name: String?) -> some View {
-        message(title: PairingText.question(name ?? config.shortName, others: app.hosts.map(\.name)), host: config.host)
+        // During the demo: no "next to DEMO"; adding ends it.
+        let others = app.hosts.filter { !$0.config.isDemo }.map(\.name)
+        message(title: PairingText.question(name ?? config.shortName, others: others), host: config.host)
+        if app.isDemo {
+            Text("This ends the demo.").font(.dot(15))
+        }
         Text("Only add a computer you know: a link can come from anywhere.")
             .font(.dot(13)).foregroundStyle(p.muted)
         switch failure {
