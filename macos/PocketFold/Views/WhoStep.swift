@@ -61,7 +61,7 @@ private struct WhoFields: View {
             problem(.name)
 
             FieldLabel(text: "START NEW SESSIONS FROM THE PHONE (OPTIONAL)")
-            Muted("Pocket shows every Claude Code session on this Mac either way. Tick the folders where your phone may also start new ones.")
+            Muted("Pocket shows every Claude Code session in herdr either way. Tick the folders where your phone may also start new ones.")
             VStack(alignment: .leading, spacing: 10) {
                 FolderList(folders: $form.folders, hasMore: $hasMoreFolders)
                 HStack {

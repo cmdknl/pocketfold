@@ -150,7 +150,7 @@ struct WelcomeHeading: View {
 struct WelcomeStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Pocket for Mac keeps a small server running on this Mac, so Pocket on your phone can follow and answer your Claude Code sessions.")
+            Text("Pocket for Mac keeps a small server running on this Mac, so your phone can follow and answer your Claude Code sessions in herdr.")
                 .font(.dot(16)).lineSpacing(4).wrapping()
             VStack(alignment: .leading, spacing: 12) {
                 FieldLabel(text: "WHAT IT DOES")

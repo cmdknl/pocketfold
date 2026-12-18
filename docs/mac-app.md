@@ -52,8 +52,8 @@ primary button sit in the bottom row. It opens by itself the first time, and fro
 
 **Welcome** (first time only)
 - `POCKET` / `ポケット · for Mac`, the sheep to the right.
-- "Pocket for Mac keeps a small server running on this Mac, so Pocket on your phone can follow and
-  answer your Claude Code sessions."
+- "Pocket for Mac keeps a small server running on this Mac, so your phone can follow and answer
+  your Claude Code sessions in herdr."
 - Box WHAT IT DOES: "· Runs the server while you are logged in, and starts it again if it stops."
   "· Sits in the menu bar, where you turn it on and off." "· Shows the code your phone scans to
   connect."
@@ -106,7 +106,7 @@ primary button sit in the bottom row. It opens by itself the first time, and fro
   and "+ Add another account" (a text field; the backend checks it).
 - Label THIS MAC'S NAME IN THE APP; a field, prefilled with the config's name or the suggested one.
 - Label START NEW SESSIONS FROM THE PHONE (OPTIONAL); muted: "Pocket shows every Claude Code
-  session on this Mac either way. Tick the folders where your phone may also start new ones."
+  session in herdr either way. Tick the folders where your phone may also start new ones."
   A box with tick rows from `folders` (the path in mono, `2h ago` muted), the ten most recent, and
   "+ Choose a folder…" (the macOS folder picker). The rows scroll inside the box, with "▼ scroll
   for more" while there are more below.
