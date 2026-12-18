@@ -91,44 +91,58 @@ final class DemoUITests: XCTestCase {
     }
 
     /// Five or six screens for the App Store, from the demo. Run with the simulator in dark mode
-    /// and a clean status bar.
+    /// and a clean status bar. The iPad gets all three overviews (a launch argument, as if ticked
+    /// in Settings).
     func testAppStoreScreens() throws {
         let pad = UIDevice.current.userInterfaceIdiom == .pad
+        if pad { app.launchArguments += ["-overviews", "party,tower,timeline"] }
         app.launch()
         let tryDemo = app.buttons["No computer at hand? Try the demo ▸"]
         XCTAssertTrue(tryDemo.waitForExistence(timeout: 10))
         shot("store-6-welcome")
         tryDemo.tap()
-        XCTAssertTrue(app.buttons.containing(label: "Answer next").firstMatch.waitForExistence(timeout: 10))
-        if pad { openSession("STRATEGIST") }
+        let answerNext = app.buttons.containing(label: "Answer next").firstMatch
+        XCTAssertTrue(answerNext.waitForExistence(timeout: 10))
+        if pad {
+            openSession("STRATEGIST")
+            XCTAssertTrue(text("All tests pass.").waitForExistence(timeout: 10))
+        }
         shot("store-1-home")
 
-        app.buttons.containing(label: "Answer next").firstMatch.tap()
-        XCTAssertTrue(app.buttons.containing(label: "1. Yes").firstMatch.waitForExistence(timeout: 10))
-        app.buttons.containing(label: "1. Yes").firstMatch.tap()
+        answerNext.tap()
+        let yes = app.buttons.containing(label: "1. Yes").firstMatch
+        XCTAssertTrue(yes.waitForExistence(timeout: 10))
+        yes.tap()
         shot("store-2-answer")
-        app.buttons["Back"].firstMatch.tap()
 
-        if !pad { openSession("STRATEGIST") }
-        XCTAssertTrue(text("All tests pass.").waitForExistence(timeout: 10))
-        shot("store-3-chat")
-        if !pad { app.buttons["Back"].firstMatch.tap() }
-
-        // The overviews: Party on the phone; Party, Tower and Timeline on the iPad.
-        let toggle = pad ? app.buttons["View"].firstMatch : app.switches["Overview"].firstMatch
-        let overview = toggle.exists ? toggle : app.otherElements["Overview"].firstMatch
-        XCTAssertTrue(overview.waitForExistence(timeout: 5))
-        overview.tap()
-        sleep(2)
-        shot("store-4-overview")
         if pad {
+            // The overviews take the whole screen; each stop of the switch is one screen.
+            let view = element("View")
+            XCTAssertTrue(view.waitForExistence(timeout: 5))
+            // MENU · PARTY · TOWER · TIMELINE: tap each label where it sits on the switch.
+            for (n, stop) in [(3, 1), (4, 2), (5, 3)] {
+                view.coordinate(withNormalizedOffset: CGVector(dx: (Double(stop) + 0.5) / 4, dy: 0.3)).tap()
+                sleep(2)
+                shot("store-\(n)-overview")
+            }
+        } else {
+            app.buttons["Back"].firstMatch.tap()
+            openSession("STRATEGIST")
+            XCTAssertTrue(text("All tests pass.").waitForExistence(timeout: 10))
+            shot("store-3-chat")
+            app.buttons["Back"].firstMatch.tap()
+            let overview = element("Overview")
+            XCTAssertTrue(overview.waitForExistence(timeout: 5))
             overview.tap()
             sleep(2)
-            shot("store-5-overview")
+            shot("store-4-overview")
         }
     }
 
     // MARK: - Helpers
+
+    /// Any element with this accessibility label, whatever its type.
+    private func element(_ label: String) -> XCUIElement { text(label) }
 
     private func text(_ label: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch

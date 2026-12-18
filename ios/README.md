@@ -102,6 +102,25 @@ xcodebuild -project PocketFold.xcodeproj -scheme PocketFold \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
 ```
 
+UI tests (`PocketFoldUITests`, scheme `PocketFoldUI`) walk the built-in demo the way App Review
+would: Welcome, the demo, answering, sending, a photo, a pairing link, Settings ▸ Computers, END
+DEMO and a relaunch. The scheme tests the **Release** build, which is what a reviewer gets; add
+`-configuration Debug` for Debug. They need a simulator where the app has no computer added
+(`xcrun simctl uninstall <device> io.github.cmdknl.pocketfold` first). Screenshots go to the folder
+in `TEST_RUNNER_SHOTS_DIR`:
+
+```sh
+TEST_RUNNER_SHOTS_DIR=/tmp/shots xcodebuild -project PocketFold.xcodeproj -scheme PocketFoldUI \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  -only-testing:PocketFoldUITests/DemoUITests/testDemoWalkthrough test
+```
+
+The App Store screenshots come from `testAppStoreScreens`, on the iPhone 17 Pro Max simulator
+(6.9", 1320 × 2868) and the iPad Pro 13-inch simulator (2064 × 2752), in dark mode
+(`xcrun simctl ui <device> appearance dark`) with a clean status bar (`xcrun simctl status_bar
+<device> override --time 9:41 --batteryState charged --batteryLevel 100`). Put them in
+`AppStoreScreenshots/`, which git ignores.
+
 ## Layout
 
 - `API/`: wire types, HTTP client, WebSocket stream
@@ -110,5 +129,6 @@ xcodebuild -project PocketFold.xcodeproj -scheme PocketFold \
 - `Views/`: screens. One universal target: iPad layouts switch on size class, so a regular width
   gets two columns and the Party overview, and a compact width gets the phone layout.
 - `PocketFoldTests/`: unit tests
+- `PocketFoldUITests/`: UI tests of the built-in demo
 
 The project uses folder-synced groups: new files in these folders need no project edits.

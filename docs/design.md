@@ -757,6 +757,72 @@ red: red is only for "a session needs you". It unlocks nothing, so it can be don
 **Needs, before it can be built.** The paid-apps agreement, bank and tax details in App Store
 Connect; the Small Business Program; three products set up for review.
 
+## 19. The built-in demo (agreed and built 2026-12-18)
+
+So App Review, and anyone curious, can try Pocket Fold without a computer, a backend or
+Tailscale. "Use local demo" stays Debug-only; this demo is in every build.
+
+**What it shows.** The backend's own `--demo` data (`crates/server/src/demo.rs`), captured once
+from a locally built `pocketfold run --demo` and bundled as JSON (`ios/PocketFold/Resources/Demo`).
+One change from the capture: the stats' time zone is `UTC`. The made-up computer is DEMO, with the
+project `garden-notes` and a quest, "Demo quest", in its brief stage. Its two sessions show as the
+quest's members: STRATEGIST (the leader, with a chat: "Run the tests", `cargo test`, "test result:
+ok. 12 passed", "All tests pass.") and BUILDER, waiting on a Bash prompt for `cargo build`. Party,
+Tower and Timeline show the demo's stats.
+
+**What you can do in it,** all in memory, like the backend's demo:
+
+- Answer the prompt: it goes away and BUILDER is working.
+- Send a message: it shows, and Claude replies "In the demo Claude doesn't answer. On your own
+  computer it would carry on here."
+- Start a session in `garden-notes` (as in the backend's demo, it opens the existing worker), or
+  tap BRIEF OK: the quest is underway.
+- Pick a photo: under it, "Photos aren't sent in the demo."
+- Open a tool result's full output: "running 12 tests … test result: ok. 12 passed".
+
+**Where it's entered.** Welcome only, so only with no computer added: a quiet underlined line
+under "About ten minutes, with your computer in front of you.":
+
+- "No computer at hand? Try the demo ▸"
+
+**How it stays obviously a demo.**
+
+- The header shows `DEMO`, inverted (`fg` fill, `bg` text), where `LINK` would be, with no link
+  square. Never `LINK`, `OFFLINE` or an address. VoiceOver: "Demo, not connected to a computer".
+- The top of Home: a box tagged DEMO, "Made-up sessions on a made-up computer. Nothing is sent
+  anywhere." and "END DEMO ▸".
+- Settings ▸ Computers: one row, "DEMO · not a real computer", with END DEMO only. No rename, no
+  forget, and no "+ Add computer" while the demo runs. The header's list says "not a real
+  computer".
+- END DEMO goes back to Welcome. So does quitting the app: nothing is stored.
+- A pairing link during the demo: "Add mybox?", the host, then "This ends the demo." above the
+  usual "Only add a computer you know: a link can come from anywhere." ADD ends the demo and adds
+  the real computer.
+
+**What it must not do,** each one a test (`DemoTests`):
+
+- Store anything: the demo computer never goes into the stored list, and a new launch starts at
+  Welcome (`storesNothing`).
+- Touch the network: its client's only way out is a `URLProtocol` that answers every route from
+  memory, a path that doesn't exist with 404; its live stream is never opened; its host,
+  `demo.invalid`, would not resolve anyway (`touchesNoNetwork`).
+- Sit next to real computers: not offered once one is added, and adding one ends it
+  (`neverSitsNextToARealComputer`).
+- Look connected: `DEMO`, never `LINK`; no filled link square (`neverLooksConnected`).
+- Hold anything real: the bundled files are checked for paths, host names and logins
+  (`theBundledDataIsInvented`).
+
+**Built.** `API/Demo.swift`: `DemoBackend` (the backend's demo in memory, its routes, codes and
+events) and `DemoURLProtocol`. `HostModel` runs a demo computer without a stream, from the demo
+backend's events, with the link state `.demo`. `AppModel.startDemo()` and `endDemo()`.
+`Views/DemoViews.swift`: the Home box and the badge. Release and Debug are both walked through by
+the UI tests (`PocketFoldUITests`, scheme `PocketFoldUI`, which tests Release by default).
+
+**For App Review** (App Store Connect, review notes): "Pocket Fold is a remote for Claude Code
+sessions on the user's own computer, reached over their own Tailscale network. To try it without
+one: on the first screen tap "No computer at hand? Try the demo ▸". All data in the demo is made up
+and stays on the phone."
+
 ## Identifiers
 
 Decided 2026-12-18; no compatibility with the earlier names.
