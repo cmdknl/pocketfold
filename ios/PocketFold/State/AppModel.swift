@@ -398,28 +398,34 @@ final class AppModel {
 
     // MARK: - The built-in demo (docs/design.md section 19)
 
-    /// The demo is running: its made-up computer is the only one.
+    /// The demo is running: its made-up computers are the only ones.
     var isDemo: Bool { hosts.contains { $0.config.isDemo } }
 
-    /// Welcome's "No computer at hand? Try the demo ▸": the demo computer, in memory only. Only
-    /// with no computer added.
+    /// Welcome's "No computer at hand? Try the demo ▸": the two demo computers, macbook and
+    /// linuxbox, in memory only. Only with no computer added.
     func startDemo() {
         guard hosts.isEmpty else { return }
-        DemoBackend.shared.reset()
-        let host = HostModel(entry: HostEntry(config: .demo, linkName: "DEMO"))
-        host.statsWanted = overviewVisible
-        hosts = [host]
+        DemoBackend.resetAll()
+        let demo = ServerConfig.demoComputers.map { config in
+            HostModel(entry: HostEntry(config: config, linkName: config.shortName))
+        }
+        for host in demo { host.statsWanted = overviewVisible }
+        hosts = demo
         addingHost = false
-        host.start()
+        for host in demo { host.start() }
     }
 
-    /// END DEMO, or adding a real computer: the demo is forgotten and the app is as before it.
+    /// END DEMO, or adding a real computer: both demo computers are forgotten together and the app
+    /// is as before the demo.
     func endDemo() {
-        guard let demo = hosts.first(where: { $0.config.isDemo }) else { return }
-        demo.stop()
-        demo.statsWanted = false
-        hosts.removeAll { $0 === demo }
-        DemoBackend.shared.reset()
+        let demo = hosts.filter { $0.config.isDemo }
+        guard !demo.isEmpty else { return }
+        for host in demo {
+            host.stop()
+            host.statsWanted = false
+        }
+        hosts.removeAll { $0.config.isDemo }
+        DemoBackend.resetAll()
         if hosts.isEmpty {
             path = []
             presentingNewQuest = false

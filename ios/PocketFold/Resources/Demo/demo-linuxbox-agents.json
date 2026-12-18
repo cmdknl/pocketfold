@@ -1,0 +1,64 @@
+{
+ "agents": [
+  {
+   "id": "demo-arrivals",
+   "title": "Live arrival times from the city feed",
+   "project": "bus-times",
+   "worktree": null,
+   "status": "working",
+   "permission_mode": "manual",
+   "last_activity": null,
+   "has_transcript": true,
+   "quest": null,
+   "role": null
+  },
+  {
+   "id": "demo-export",
+   "title": "Export monthly report as CSV",
+   "project": "sums",
+   "worktree": null,
+   "status": "idle",
+   "permission_mode": "manual",
+   "last_activity": null,
+   "has_transcript": true,
+   "quest": null,
+   "role": null
+  },
+  {
+   "id": "demo-offline",
+   "title": "Cache stop data for offline use",
+   "project": "bus-times",
+   "worktree": null,
+   "status": "idle",
+   "permission_mode": "manual",
+   "last_activity": null,
+   "has_transcript": true,
+   "quest": null,
+   "role": null
+  },
+  {
+   "id": "demo-moon",
+   "title": "Moon phase on the tide chart",
+   "project": "tide-log",
+   "worktree": null,
+   "status": "idle",
+   "permission_mode": "manual",
+   "last_activity": null,
+   "has_transcript": true,
+   "quest": null,
+   "role": null
+  },
+  {
+   "id": "demo-postgres",
+   "title": "Upgrade to Postgres 17",
+   "project": "sums",
+   "worktree": null,
+   "status": "idle",
+   "permission_mode": "manual",
+   "last_activity": null,
+   "has_transcript": true,
+   "quest": null,
+   "role": null
+  }
+ ]
+}

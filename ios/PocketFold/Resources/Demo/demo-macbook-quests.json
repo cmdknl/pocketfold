@@ -23,13 +23,6 @@
      "leads": false,
      "state": "live",
      "agent": "demo-builder"
-    },
-    {
-     "name": "REVIEWER",
-     "summary": "Checks the form on small screens; changes no code.",
-     "leads": false,
-     "state": "not_started",
-     "agent": null
     }
    ],
    "stats": {

@@ -14,7 +14,7 @@
    "timestamp": null,
    "body": {
     "kind": "assistant_text",
-    "text": "Brief: a listing has a seed name, a photo, an amount and a meeting spot. BUILDER makes the listing page and its form, REVIEWER checks the form on small screens. Nothing about payments."
+    "text": "Brief: a listing has a seed name, a photo, an amount and a meeting spot. BUILDER makes the listing page and its form, small screens first. Nothing about payments."
    }
   },
   {

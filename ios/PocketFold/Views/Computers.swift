@@ -158,18 +158,25 @@ struct ComputersSection: View {
 
     @ViewBuilder
     private func row(_ host: HostModel, isLast: Bool) -> some View {
-        if host.config.isDemo { demoRow } else { computerRow(host, isLast: isLast) }
+        if host.config.isDemo { demoRow(host, isLast: isLast) } else { computerRow(host, isLast: isLast) }
     }
 
-    /// The demo's made-up computer: no host, no rename or forget, only END DEMO.
-    private var demoRow: some View {
+    /// A demo computer: its name and "DEMO · not a real computer", no host, no rename or forget,
+    /// only END DEMO, which ends the whole demo.
+    private func demoRow(_ host: HostModel, isLast: Bool) -> some View {
         HStack(spacing: 10) {
-            Text("DEMO · not a real computer").font(.dot(16)).lineLimit(1).minimumScaleFactor(0.8)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(host.name).font(.dot(16)).lineLimit(1)
+                Text("DEMO · not a real computer").font(.dot(12)).foregroundStyle(p.muted).lineLimit(1)
+            }
             Spacer(minLength: 4)
             smallButton("END DEMO") { app.endDemo() }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
+        .overlay(alignment: .bottom) {
+            if !isLast { Rectangle().fill(p.rule).frame(height: 1).padding(.horizontal, 8) }
+        }
     }
 
     private func computerRow(_ host: HostModel, isLast: Bool) -> some View {

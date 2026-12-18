@@ -57,18 +57,30 @@
    "id": "m6",
    "timestamp": null,
    "body": {
-    "kind": "assistant_text",
-    "text": "Images over 8 MB hit the server's limit before they are scaled down. I'm moving the resize in front of the upload."
+    "kind": "tool_call",
+    "tool": "Edit",
+    "summary": "src/api/upload.ts",
+    "call_id": "c3"
    }
   },
   {
    "id": "m7",
    "timestamp": null,
    "body": {
-    "kind": "tool_call",
+    "kind": "tool_result",
     "tool": "Edit",
-    "summary": "src/api/upload.ts",
-    "call_id": "c3"
+    "preview": "Updated 12 lines",
+    "call_id": "c3",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m8",
+   "timestamp": null,
+   "body": {
+    "kind": "assistant_text",
+    "text": "Images over 8 MB hit the server's limit before they were scaled down. The resize now happens before the upload, so large photos go through."
    }
   }
  ]

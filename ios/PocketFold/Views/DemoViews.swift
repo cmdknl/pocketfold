@@ -10,7 +10,7 @@ struct DemoBox: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Made-up sessions on a made-up computer. Nothing is sent anywhere.")
+            Text("Made-up sessions on two made-up computers. Nothing is sent anywhere.")
                 .font(.dot(15))
                 .fixedSize(horizontal: false, vertical: true)
             Button { app.endDemo() } label: {

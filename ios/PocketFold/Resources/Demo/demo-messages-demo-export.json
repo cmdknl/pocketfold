@@ -1,0 +1,87 @@
+{
+ "next_before": null,
+ "messages": [
+  {
+   "id": "m1",
+   "timestamp": null,
+   "body": {
+    "kind": "user_text",
+    "text": "Add a CSV export of the monthly report."
+   }
+  },
+  {
+   "id": "m2",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Read",
+    "summary": "src/reports/monthly.ts",
+    "call_id": "c1"
+   }
+  },
+  {
+   "id": "m3",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Read",
+    "preview": "95 lines",
+    "call_id": "c1",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m4",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Write",
+    "summary": "src/reports/csv.ts",
+    "call_id": "c2"
+   }
+  },
+  {
+   "id": "m5",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Write",
+    "preview": "Created 40 lines",
+    "call_id": "c2",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m6",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Bash",
+    "summary": "npm test -- csv",
+    "call_id": "c3"
+   }
+  },
+  {
+   "id": "m7",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Bash",
+    "preview": "Tests: 7 passed, 7 total",
+    "call_id": "c3",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m8",
+   "timestamp": null,
+   "body": {
+    "kind": "assistant_text",
+    "text": "Export is under Reports, Monthly, Export as CSV. Amounts use a dot as the decimal separator so spreadsheets read them."
+   }
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "next_before": null,
+ "messages": [
+  {
+   "id": "m1",
+   "timestamp": null,
+   "body": {
+    "kind": "user_text",
+    "text": "Add the moon phase to the tide chart header."
+   }
+  },
+  {
+   "id": "m2",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Write",
+    "summary": "src/chart/moon.ts",
+    "call_id": "c1"
+   }
+  },
+  {
+   "id": "m3",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Write",
+    "preview": "Created 34 lines",
+    "call_id": "c1",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m4",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Edit",
+    "summary": "src/chart/Header.tsx",
+    "call_id": "c2"
+   }
+  },
+  {
+   "id": "m5",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Edit",
+    "preview": "Updated 8 lines",
+    "call_id": "c2",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m6",
+   "timestamp": null,
+   "body": {
+    "kind": "assistant_text",
+    "text": "The header shows the moon phase for the chosen day, with a small icon and the name, for example waxing gibbous."
+   }
+  }
+ ]
+}

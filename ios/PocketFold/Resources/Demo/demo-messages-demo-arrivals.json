@@ -1,0 +1,87 @@
+{
+ "next_before": null,
+ "messages": [
+  {
+   "id": "m1",
+   "timestamp": null,
+   "body": {
+    "kind": "user_text",
+    "text": "Show live arrival times from the city's open data feed on each stop page."
+   }
+  },
+  {
+   "id": "m2",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Read",
+    "summary": "src/feeds/city.ts",
+    "call_id": "c1"
+   }
+  },
+  {
+   "id": "m3",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Read",
+    "preview": "76 lines",
+    "call_id": "c1",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m4",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Write",
+    "summary": "src/stops/arrivals.ts",
+    "call_id": "c2"
+   }
+  },
+  {
+   "id": "m5",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Write",
+    "preview": "Created 58 lines",
+    "call_id": "c2",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m6",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_call",
+    "tool": "Bash",
+    "summary": "npm test -- arrivals",
+    "call_id": "c3"
+   }
+  },
+  {
+   "id": "m7",
+   "timestamp": null,
+   "body": {
+    "kind": "tool_result",
+    "tool": "Bash",
+    "preview": "Tests: 9 passed, 9 total",
+    "call_id": "c3",
+    "truncated": false,
+    "is_error": false
+   }
+  },
+  {
+   "id": "m8",
+   "timestamp": null,
+   "body": {
+    "kind": "assistant_text",
+    "text": "Arrivals come in every 30 seconds now. I'm adding the 'no data' state for stops the feed doesn't cover."
+   }
+  }
+ ]
+}

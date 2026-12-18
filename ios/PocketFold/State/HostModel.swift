@@ -168,7 +168,8 @@ final class HostModel {
         link = .demo
         await refresh()
         if info == nil { await loadInfo() }
-        for await event in DemoBackend.shared.events() {
+        guard let backend = DemoBackend.backend(for: config.host) else { return }
+        for await event in backend.events() {
             if Task.isCancelled { break }
             switch event {
             case .statusChanged(let id, let status):

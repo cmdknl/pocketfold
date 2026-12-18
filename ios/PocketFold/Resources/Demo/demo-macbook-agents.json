@@ -13,20 +13,20 @@
    "role": null
   },
   {
-   "id": "demo-upload",
-   "title": "Fix photo upload on Android",
+   "id": "demo-layout",
+   "title": "Plant care page layout",
    "project": "garden-notes",
    "worktree": null,
-   "status": "working",
-   "permission_mode": "accept_edits",
+   "status": "idle",
+   "permission_mode": "manual",
    "last_activity": null,
    "has_transcript": true,
    "quest": null,
    "role": null
   },
   {
-   "id": "demo-layout",
-   "title": "Plant care page layout",
+   "id": "demo-upload",
+   "title": "Fix photo upload on Android",
    "project": "garden-notes",
    "worktree": null,
    "status": "idle",
@@ -73,6 +73,42 @@
     "name": "BUILDER",
     "leads": false
    }
+  },
+  {
+   "id": "demo-tides",
+   "title": "Fix time zone offset in tide charts",
+   "project": "tide-log",
+   "worktree": null,
+   "status": "idle",
+   "permission_mode": "manual",
+   "last_activity": null,
+   "has_transcript": true,
+   "quest": null,
+   "role": null
+  },
+  {
+   "id": "demo-coins",
+   "title": "Round-up savings rule",
+   "project": "coin-jar",
+   "worktree": null,
+   "status": "idle",
+   "permission_mode": "manual",
+   "last_activity": null,
+   "has_transcript": true,
+   "quest": null,
+   "role": null
+  },
+  {
+   "id": "demo-quiet",
+   "title": "Sync the do-not-disturb schedule",
+   "project": "quiet",
+   "worktree": null,
+   "status": "idle",
+   "permission_mode": "manual",
+   "last_activity": null,
+   "has_transcript": true,
+   "quest": null,
+   "role": null
   }
  ]
 }
