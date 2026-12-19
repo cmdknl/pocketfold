@@ -322,7 +322,7 @@ checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 
 [[package]]
 name = "herdr-client"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "futures-core",
  "serde",
@@ -703,7 +703,7 @@ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 
 [[package]]
 name = "pocket-api"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "serde",
  "utoipa",
@@ -711,7 +711,7 @@ dependencies = [
 
 [[package]]
 name = "pocket-core"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "async-trait",
  "getrandom 0.3.4",
@@ -731,7 +731,7 @@ dependencies = [
 
 [[package]]
 name = "pocket-server"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "async-trait",
  "axum",
@@ -758,7 +758,7 @@ dependencies = [
 
 [[package]]
 name = "pocket-transcript"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "jiff",
  "notify",

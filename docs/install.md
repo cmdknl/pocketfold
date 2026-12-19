@@ -31,7 +31,7 @@ On a Mac you can use the Mac app instead, which brings its own copy of the backe
 [PocketFold.dmg](https://github.com/cmdknl/pocketfold/releases/latest/download/PocketFold.dmg)
 (see [mac-app.md](mac-app.md)).
 
-> **It worked when:** it ends with **✓ Installed: pocketfold 0.3.0** (or newer), and
+> **It worked when:** it ends with **✓ Installed: pocketfold 0.3.1** (or newer), and
 > `pocketfold version` in a new terminal says the same.
 
 **3. Run setup.** With herdr running:

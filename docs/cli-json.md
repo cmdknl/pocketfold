@@ -52,7 +52,7 @@ Everything setup looks at. It changes nothing.
 
 ```json
 {
-  "version": "0.3.0",
+  "version": "0.3.1",
   "config_path": "/Users/you/.config/pocketfold/config.toml",
   "herdr": {
     "state": "ok", "message": "herdr is running.", "notes": [],
@@ -304,7 +304,7 @@ With the setting off:
 ```json
 {"name": "macbook", "state": "ok", "message": "Running, starts when you log in.", "problem": null,
  "running": true, "started_by": "service", "service_installed": true, "starts_at_login": true,
- "version": "0.3.0", "running_version": "0.3.0",
+ "version": "0.3.1", "running_version": "0.3.1",
  "exe": "/Users/you/.local/bin/pocketfold", "service_exe": "/Users/you/.local/bin/pocketfold",
  "listen": "127.0.0.1:8742", "host": "macbook.tail1234.ts.net", "serve": "ours", "sessions": 3}
 ```

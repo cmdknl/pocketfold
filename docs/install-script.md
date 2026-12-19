@@ -1,6 +1,6 @@
 # A one-line install with updates
 
-Status: **built**, 0.3.0. The repository is public, so the releases download with `curl` alone.
+Status: **built**, 0.3.1. The repository is public, so the releases download with `curl` alone.
 
 ## What it is
 
