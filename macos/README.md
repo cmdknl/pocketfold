@@ -78,7 +78,7 @@ scripts/release.sh pocket-notary
 It makes a clean Release build of what is committed and ends with a signed, notarized and stapled
 `build/release/PocketFold.dmg` and macOS's verdict on it. The file name has no version, because
 the phone's guide links to `releases/latest/download/PocketFold.dmg`; the version is in the
-volume's name ("Pocket Fold 0.3.0"), the dSYM's name and the run's last lines, with the commit.
+volume's name ("Pocket Fold 0.3.1"), the dSYM's name and the run's last lines, with the commit.
 Apple usually answers in minutes; the very first time took longer. If a run stops while it waits,
 `xcrun notarytool history --keychain-profile pocket-notary` shows what became of it.
 
